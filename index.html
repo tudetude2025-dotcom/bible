@@ -252,18 +252,20 @@ function aiToast(m){const t=$('#toast');t.textContent=m;t.style.display='block';
 function keyMsg(st,m){m=m||'';if(/API_KEY_INVALID|API key not valid|PERMISSION_DENIED/i.test(m)||st===401||st===403)return 'Gemini 키가 맞지 않아요. ‘AI 설정’에서 키를 다시 넣어 주세요.';if(st===503)return '지금 Google 서버가 붐벼요. 잠시 뒤 다시 눌러 주세요.';if(st===429)return '오늘 무료 사용량을 다 썼거나 요청이 너무 잦아요. 잠시 뒤나 내일 다시 해 주세요.';return 'AI 요청이 실패했어요'+(st?' ('+st+')':'')+'. '+m.slice(0,120)}
 function keyAI(){const k=keyGet();if(!k)return null;
  async function once(model,prompt,o){const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':streamGenerateContent?alt=sse',{method:'POST',signal:o.signal,headers:{'content-type':'application/json','x-goog-api-key':k},
-   body:JSON.stringify({contents:[{role:'user',parts:o.video?[o._plain?{file_data:{file_uri:o.video}}:{file_data:{file_uri:o.video},video_metadata:{fps:0.1}},{text:prompt}]:[{text:prompt}]}],generationConfig:o.video&&!o._plain?{maxOutputTokens:8192,mediaResolution:'MEDIA_RESOLUTION_LOW'}:{maxOutputTokens:8192}})});
+   body:JSON.stringify({contents:[{role:'user',parts:o.video?[o._plain?{file_data:{file_uri:o.video}}:{file_data:{file_uri:o.video},video_metadata:{fps:0.1}},{text:prompt}]:[{text:prompt}]}],generationConfig:Object.assign({maxOutputTokens:16384},o.video&&!o._plain?{mediaResolution:'MEDIA_RESOLUTION_LOW'}:{},/^gemini-3/.test(model)&&!o._nothink?{thinkingConfig:{thinkingLevel:'low'}}:{})})});
   if(!r.ok){let m='';try{m=(await r.json()).error?.message||''}catch(e){}const e=new Error(m);e.status=r.status;throw e}
   const rd=r.body.getReader(),dec=new TextDecoder();let buf='',text='';
   for(;;){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
    while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!line.startsWith('data:'))continue;let d;try{d=JSON.parse(line.slice(5))}catch(e){continue}
     if(d.error){const e=new Error(d.error.message||'');e.status=d.error.code;throw e}
     for(const p of d.candidates?.[0]?.content?.parts||[]){if(p.text&&!p.thought){text+=p.text;o.onText?.({text})}}}}
+  if(!text.trim()){const e=new Error('빈 답');e.status=500;throw e}
   return {text}}
  async function call(prompt,o={}){let tries=0;
   for(;;){try{return await once(GMODELS[gmi],prompt,o)}
    catch(e){if(e?.name==='AbortError')throw e;
     if(e.status===undefined){aiToast('인터넷 연결을 확인해 주세요.');throw e}
+    if(!o._nothink&&e.status===400&&/thinking/i.test(e.message)){o._nothink=true;continue}
     if(o.video&&!o._plain&&e.status===400&&!/API key/i.test(e.message)){o._plain=true;continue}
     if((e.status===404||e.status===500||e.status===503||(e.status===400&&/model/i.test(e.message)&&!/API key/i.test(e.message))||(e.status===429&&/limit: 0|free_tier|quota/i.test(e.message)))&&tries<GMODELS.length*2){tries++;gmi=(gmi+1)%GMODELS.length;if(tries===GMODELS.length)await new Promise(r=>setTimeout(r,2000));continue}
     if(e.status===503)e.message='지금 Google 서버가 붐벼요. 잠시 뒤 다시 눌러 주세요.';
