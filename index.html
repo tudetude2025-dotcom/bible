@@ -184,6 +184,11 @@ section h2,.chead h2,.qtref{font-family:"Noto Sans KR",sans-serif!important;font
 .hyacts{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.hyacts a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .hyv{background:var(--soft);border-radius:20px;padding:16px 18px;margin:0 0 10px}.hyv p{margin:2px 0;font:19px/1.75 'Gowun Batang',serif}.hyvn{font-weight:800;color:var(--acc);font-size:14px}
 @media(max-width:860px){#bnav{opacity:0;pointer-events:none;transform:translate(-50%,24px)!important;transition:opacity .25s,transform .25s}#bnav.show{opacity:1;pointer-events:auto;transform:translate(-50%,0)!important}}
+.vgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.vgrid>div{display:flex;flex-direction:column;gap:6px}.vh{font-size:13px;color:var(--muted,#888);margin-bottom:2px}
+.vsel{text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--line,#e5e5e5);background:var(--soft,#f4f4f6);font:inherit;font-size:16px;cursor:pointer;color:inherit}
+.vsel.on{border-color:var(--acc,#6a3df0);color:var(--acc,#6a3df0);font-weight:700;background:var(--accs,#efe9ff)}
+.v .par{display:block;margin:6px 0 2px;padding-left:10px;border-left:3px solid var(--accs,#e5dcff);color:var(--muted,#666);font-size:.92em;line-height:1.7}.v .par i{font-style:normal;font-size:12px;font-weight:700;color:var(--acc,#6a3df0);margin-right:4px}
+.tb.vbtn{font-weight:700;color:var(--acc,#6a3df0)}
 </style>
 </head>
 <body>
@@ -334,7 +339,7 @@ ${src}`;
 let FS=store.get('bible.fs',18);function fsApply(){document.documentElement.style.setProperty('--fs',FS+'px')}fsApply();
 function thApply(){const t=store.get('bible.theme','');if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme}thApply();
 function isDark(){const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches}
-function toolsHtml(){return `<span class="tools"><button class="tb" id="fsD" aria-label="글자 작게">가−</button><button class="tb" id="fsU" aria-label="글자 크게">가+</button><button class="tb" id="thm" aria-label="밤/낮 모드">${isDark()?'☀️':'🌙'}</button><button class="tb${TTS.on?' on':''}" id="ttsB">${TTS.on?'■ 멈춤':'🔊 듣기'}</button></span>`}
+function toolsHtml(){return `<span class="tools"><button class="tb vbtn" id="verB" aria-label="역본 선택">${vName(VER.m)}${VER.p&&VER.p!==VER.m?' + '+vName(VER.p):''} ▾</button><button class="tb" id="fsD" aria-label="글자 작게">가−</button><button class="tb" id="fsU" aria-label="글자 크게">가+</button><button class="tb" id="thm" aria-label="밤/낮 모드">${isDark()?'☀️':'🌙'}</button><button class="tb${TTS.on?' on':''}" id="ttsB">${TTS.on?'■ 멈춤':'🔊 듣기'}</button></span>`}
 /* 낭독 */
 const TTS={on:false,k:'',v:0};
 function koVoice(){try{return speechSynthesis.getVoices().find(v=>/^ko/i.test(v.lang))}catch(e){return null}}
@@ -413,14 +418,24 @@ document.addEventListener('input',e=>{if(e.target.id==='hyQ'){hyQ=e.target.value
 /* 아래 메뉴: 스크롤할 때만 */
 {let ht=null;const show=()=>{const b=document.getElementById('bnav');if(!b)return;b.classList.add('show');clearTimeout(ht);ht=setTimeout(()=>b.classList.remove('show'),1600)};addEventListener('scroll',show,{passive:true});addEventListener('touchmove',show,{passive:true});
  document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#bnav'))clearTimeout(ht)},true);}
+const VERS=[['krv','개역개정'],['k61','개역한글'],['kjv','KJV']];const VFILE={k61:'v_krv61.json',kjv:'v_kjv.json'};
+let VER=(()=>{try{const v=JSON.parse(localStorage.getItem('bible.ver')||'null');return v&&v.m?v:{m:'krv',p:''}}catch(e){return {m:'krv',p:''}}})();
+const VT={},VL={};
+function vName(id){return (VERS.find(x=>x[0]===id)||['',''])[1]}
+function vLoad(id){if(id==='krv'||VT[id]||VL[id])return;VL[id]=1;fetch(VFILE[id]).then(r=>r.ok?r.json():null).then(d=>{VL[id]=0;if(d){VT[id]=d;if((location.hash||'#read')==='#read')renderRead()}else toast('역본 파일을 불러오지 못했어요')}).catch(()=>{VL[id]=0;toast('역본 파일을 불러오지 못했어요')})}
+function vText(id,b,c,v){if(id==='krv')return B[b].c[c][v-1];const d=VT[id];return d?d[b]?.[c]?.[v-1]??'':null}
+function verOpen(){const sh=$('#sheet');$('#shT').textContent='역본 선택';$('#shQ').textContent='왼쪽은 주 역본, 오른쪽은 아래에 같이 보는 대역이에요.';
+ const col=(k,list)=>list.map(([id,n])=>`<button class="vsel${VER[k]===id?' on':''}" data-vk="${k}" data-vid="${id}">${n}${VER[k]===id?' ✓':''}</button>`).join('');
+ $('#shB').innerHTML=`<div class="vgrid"><div><b class="vh">주 역본</b>${col('m',VERS)}</div><div><b class="vh">대역</b>${col('p',[['','대역 없음'],...VERS])}</div></div><p class="muted" style="margin-top:10px">형광펜·메모는 개역개정 본문에 붙어요. 쉬운성경 등은 저작권 허락과 본문 파일이 있어야 넣을 수 있어요.</p>`;
+ sh.classList.add('show')}
 function renderRead(){
- fillC();sel.clear();
+ fillC();sel.clear();if(VER.m!=='krv')vLoad(VER.m);if(VER.p)vLoad(VER.p);
  const part=pos.b<39?'he':'gr';if(mode!=='ko'&&OL[part]!==2){loadOrig(part).then(()=>{if((location.hash||'#read')==='#read')renderRead()})}
  const ch=B[pos.b].c[pos.c],og=OL[part]===2?O.text[pos.b+'.'+pos.c]:null,hasO=!!og;
  const lang=og?.lang==='he'?'he':'grc';const LT=hasO&&mode!=='ko'?litGet(pos.b,pos.c):null;
  const books=(a,z)=>B.slice(a,z).map((b,i)=>`<button data-b="${i+a}" class="${i+a===pos.b?'on':''}">${AB[i+a]}</button>`).join('');
  const vs=ch.map((t,i)=>{const n=i+1,k=key(pos.b,pos.c,n),o=og?.v[n];
-  const ko=mode!=='or'?kwords(pos.b,pos.c,n,t):'';const or=mode!=='ko'&&o?`<span class="o" lang="${lang}">${words(o)}<button class="oa" data-oa="${pos.b}.${pos.c}.${n}" title="단어 뜻·직역·개역개정 비교">원문 분석</button></span><div class="lit" data-lit="${n}"${LT?.[n]?'':' hidden'}>${LT?.[n]?litHtml(LT[n]):''}</div>`:'';
+  const vm=VER.m==='krv'?null:vText(VER.m,pos.b,pos.c,n),vp=VER.p&&VER.p!==VER.m?vText(VER.p,pos.b,pos.c,n):null;const ko=mode!=='or'?(vm==null?kwords(pos.b,pos.c,n,t):`<span class="vt">${esc(vm)}</span>`)+(vp?`<span class="par"><i>${vName(VER.p)}</i> ${esc(vp)}</span>`:''):'';const or=mode!=='ko'&&o?`<span class="o" lang="${lang}">${words(o)}<button class="oa" data-oa="${pos.b}.${pos.c}.${n}" title="단어 뜻·직역·개역개정 비교">원문 분석</button></span><div class="lit" data-lit="${n}"${LT?.[n]?'':' hidden'}>${LT?.[n]?litHtml(LT[n]):''}</div>`:'';
   if(mode==='or'&&!o)return '';
   return `<div class="v${saved.some(s=>s.k===k)?' saved':''}" data-v="${n}"${hAttr(pos.b,pos.c,n)}><span class="n">${n}</span>${ko}${or}</div>${memoHtml(pos.b,pos.c,n)}`}).join('');
  
@@ -557,6 +572,18 @@ async function askSituation(txt){const box=$('#askOut');box.innerHTML='<p class=
    vs.map(x=>`<div class="res"><a href="#read" data-go="${x.b}.${x.c}.${x.v}">${esc(x.label)}</a><button class="ex" data-ex="${esc(x.label)}">해설</button><p>${esc(x.t)}</p><p class="muted" style="margin-top:4px">${esc(x.why||'')}</p></div>`).join('')||'<p class="muted">말씀을 찾지 못했어요. 다시 해 보세요.</p>'}
  catch(e){box.innerHTML='<p class="muted">'+(e?.code==='rate_limited'?'요청이 많아요. 잠시 뒤 다시 해 주세요.':'말씀을 받지 못했어요. 다시 해 주세요.')+'</p>'}}
 
+const FKEY='bible.faith';function fGet(){try{return JSON.parse(localStorage.getItem(FKEY)||'[]')}catch(e){return []}}
+function fSet(a){try{localStorage.setItem(FKEY,JSON.stringify(a.slice(0,50)))}catch(e){}}
+function faithFmt(t){return refLink(t).replace(/\n/g,'<br>')}
+function faithList(){const L=fGet();if(!L.length)return '';return `<h3 style="margin:18px 0 6px">내가 물어본 질문</h3>`+L.map((x,i)=>`<details class="res"><summary style="cursor:pointer;font-weight:700">${esc(x.q)}</summary><div style="margin-top:8px;line-height:1.75">${faithFmt(x.a)}</div><button class="tb" data-fdel="${i}" style="margin-top:6px">지우기</button></details>`).join('')}
+let fAbort=null;
+async function faithAsk(q){const box=$('#faithOut');box.innerHTML='<p class="muted">답을 쓰는 중이에요…</p>';await aiLoad();if(!AI){box.innerHTML='<p class="muted">'+NOAI+'</p>';return}
+ fAbort?.abort();fAbort=new AbortController();
+ const prompt=`당신은 성경에 밝고 따뜻한 개신교 목회자이자 신학 교수입니다. 성도가 신앙에 대해 이렇게 물었습니다:\n「${q}」\n\n쉽고 친절한 한국어로, 마크다운 기호(#, *, **) 없이 평문으로 답하세요. 전체 700~1100자.\n아래 소제목을 대괄호로 붙여 쓰세요.\n[짧은 답] 두세 문장으로 핵심\n[성경은 이렇게 말해요] 근거 구절 3~5개. 각 구절은 개역개정 약어와 장:절(예: 요 3:16, 롬 8:28)로 쓰고, 구절 뜻을 한두 문장으로 풀이\n[조금 더 깊이] 교회가 전통적으로 어떻게 이해해 왔는지. 교단마다 견해가 다르면 다르다고 밝히고 주요 견해를 공정하게 소개\n[오늘 붙잡을 말씀과 기도] 적용 한두 문장과 짧은 기도\n확실하지 않은 것은 단정하지 말고, 마음이 많이 힘든 내용이면 담임목사님이나 믿을 만한 사람과 꼭 이야기해 보라고 권하세요.`;
+ let out='';
+ try{await AI(prompt,{signal:fAbort.signal,modelTier:'default',onText:({text})=>{out=text;box.innerHTML='<div class="res" style="line-height:1.75">'+faithFmt(text)+'</div>'}});
+  if(out.trim()){const L=fGet();L.unshift({q,a:out,u:Date.now()});fSet(L);box.innerHTML='<div class="res" style="line-height:1.75">'+faithFmt(out)+'</div><p class="muted">AI가 쓴 답이에요. 중요한 결정은 말씀과 목회자 상담으로 꼭 확인하세요. 아래 \'내가 물어본 질문\'에 저장했어요.</p>';$('#faithTx').value=''}}
+ catch(e){if(e?.name==='AbortError')return;box.innerHTML='<p class="muted">'+(e?.code==='rate_limited'?'요청이 많아요. 잠시 뒤 다시 해 주세요.':'답을 받지 못했어요. 다시 해 주세요.')+'</p>'}}
 const QPLAN=[['막',1,16],['시',1,20],['창',1,25],['빌',1,4],['룻',1,4],['요',1,21],['시',21,41],['약',1,5],['삼상',1,17],['엡',1,6],['욘',1,4],['벧전',1,5],['시',42,72],['행',1,12]];
 let QP=null;function qplan(){if(QP)return QP;QP=[];for(const [a,c1,c2] of QPLAN){const b=AB.indexOf(a);for(let c=c1-1;c<c2;c++){const n=B[b].c[c].length,k=Math.ceil(n/16),sz=Math.ceil(n/k);for(let i=0;i<k;i++)QP.push({b,c,v1:i*sz+1,v2:Math.min(n,(i+1)*sz)})}}return QP}
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -666,7 +693,7 @@ function renderSearch(){
    <p style="margin:0 0 10px;font:17px/1.6 'Gowun Batang',serif">${esc(t.d)}</p>
    ${t.care?'<p class="muted" style="margin:0 0 8px">마음이 너무 무거울 땐 혼자 견디지 말고 가까운 사람이나 상담 전화(자살예방상담 109, 24시간)에 이야기해 보세요.</p>':''}
    ${t.p.map(pick).map(x=>`<div class="res"><a href="#read" data-go="${x.b}.${x.c}.${x.v}">${esc(x.label)}</a><button class="ex" data-ex="${esc(x.label)}">해설</button><p>${esc(x.t)}</p></div>`).join('')}</div>`).join('');
- const askBox=`<div class="ask"><b>지금 내 상황을 적으면 맞는 말씀을 골라 드려요</b><textarea id="askTx" placeholder="예: 시험을 망쳐서 자꾸 내가 쓸모없게 느껴져요"></textarea><button class="btn pri" id="askGo" style="margin-top:8px">말씀 찾기</button><div id="askOut"></div></div>`;
+ const askBox=`<div class="ask"><b>지금 내 상황을 적으면 맞는 말씀을 골라 드려요</b><textarea id="askTx" placeholder="예: 시험을 망쳐서 자꾸 내가 쓸모없게 느껴져요"></textarea><button class="btn pri" id="askGo" style="margin-top:8px">말씀 찾기</button><div id="askOut"></div></div><div class="ask" id="faithBox"><b>신앙에 대해 궁금한 걸 물어보세요</b><p class="muted" style="margin:4px 0 8px">예: 삼위일체가 뭐예요? · 기도는 왜 해야 하나요? · 구원받은 확신이 흔들려요</p><textarea id="faithTx" placeholder="궁금한 것을 편하게 적어 주세요"></textarea><button class="btn pri" id="faithGo" style="margin-top:8px">물어보기</button><div id="faithOut"></div>${faithList()}</div>`;
  $('#main').innerHTML=`<section class="wide">${H('상황별 말씀')}<p class="muted" style="margin:0 0 6px">상황을 고르면 위로가 되는 말씀이 나와요 (${TOPICS.length}가지)</p>${chips}${card}${askBox}</section>`;
  if(T.length)$('#tcard').scrollIntoView({block:'start'});
 }
@@ -778,7 +805,7 @@ $('#go').addEventListener('submit',e=>{e.preventDefault();const q=$('#q').value;
  TOPIC=null;lastQ=q;$('#q').blur();if(location.hash!=='#search')history.pushState(null,'','#search');route();scrollTo(0,0)});
 $('#selB').addEventListener('change',e=>goTo(+e.target.value,0));
 $('#selC').addEventListener('change',e=>goTo(pos.b,+e.target.value));
-document.addEventListener('click',async e=>{const t=e.target;
+document.addEventListener('click',async e=>{const t=e.target;if(t.closest?.('#verB')){verOpen();return}const vs=t.closest?.('.vsel');if(vs){VER[vs.dataset.vk]=vs.dataset.vid;if(VER.p===VER.m)VER.p='';localStorage.setItem('bible.ver',JSON.stringify(VER));$('#sheet').classList.remove('show');renderRead();return}
  const g=t.closest('[data-go]');if(g){e.preventDefault();const [b,c,v]=g.dataset.go.split('.').map(Number);goTo(b,c,v);return}
  const bk=t.closest('[data-b]');if(bk){pos={b:+bk.dataset.b,c:0};renderRead();return}
  const m=t.closest('[data-m]');if(m){mode=m.dataset.m;store.set('bible.mode',mode);renderRead();return}
@@ -827,7 +854,7 @@ document.addEventListener('click',async e=>{const t=e.target;
  if(t.id==='shX'){shAbort?.abort();$('#sheet').classList.remove('show');return}
  if(t.dataset?.ex){const x=parseSpan(t.dataset.ex);if(x)explain(x);return}
  if(t.id==='aEx'){const ns=[...sel].sort((a,b)=>a-b);const x=parseSpan(AB[pos.b]+' '+(pos.c+1)+':'+ns[0]+(ns.length>1?'-'+ns.at(-1):''));if(x)explain(x);return}
- if(t.id==='askGo'){const v=$('#askTx').value.trim();if(v)askSituation(v);return}
+ if(t.id==='faithGo'){const v=$('#faithTx').value.trim();if(v)faithAsk(v);return}if(t.dataset?.fdel!=null){const L=fGet();L.splice(+t.dataset.fdel,1);fSet(L);renderSearch();$('#faithBox')?.scrollIntoView({block:'start'});return}if(t.id==='askGo'){const v=$('#askTx').value.trim();if(v)askSituation(v);return}
  const tp=t.closest('[data-topic]');if(tp){TOPIC=tp.dataset.topic;lastQ='';renderSearch();return}
  const tt=t.closest('#toTopics');if(tt){e.preventDefault();lastQ='';TOPIC=null;renderSearch();scrollTo(0,0);return}
  if(t.id==='prev')return move(-1);if(t.id==='next')return move(1);
