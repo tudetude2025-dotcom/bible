@@ -55,7 +55,7 @@ aside h3{font-size:13px;color:var(--mute);margin:16px 0 6px;font-weight:600}
 .w{border-radius:5px;padding:0 2px;cursor:help}
 .w:hover,.w.on{background:var(--teal);color:#fff}
 .lit{display:block;margin:-2px 0 8px;padding:6px 10px;border-left:3px solid var(--teal);background:rgba(0,128,128,.06);font:15px/1.7 'Noto Sans KR',sans-serif;color:#333}
-.lit[hidden]{display:none}
+.lit[hidden]{display:none}.lit b{color:var(--teal);font-weight:700;margin-right:4px}.lit .pr{color:#666;font-size:14px;margin-top:2px}
 .oa{font:600 12px 'Noto Sans KR',sans-serif;border:1px solid var(--teal);color:var(--teal);background:transparent;border-radius:8px;padding:2px 8px;margin:0 6px;vertical-align:middle;cursor:pointer;direction:ltr}
 .oa:hover{background:var(--teal);color:#fff}
 #shQ{white-space:pre-wrap}
@@ -242,27 +242,29 @@ ${rows}
  catch(e){if(e?.name==='AbortError')return;$('#shB').textContent=e?.code==='rate_limited'?'요청이 많아요. 잠시 뒤에 다시 눌러 주세요.':'분석을 받지 못했어요. 다시 눌러 주세요.'}}
 
 
-function litGet(b,c){try{return JSON.parse(localStorage.getItem('bible.lit.'+b+'.'+c)||'null')}catch(e){return null}}
-function litSet(b,c,o){try{localStorage.setItem('bible.lit.'+b+'.'+c,JSON.stringify(o))}catch(e){toast('저장 공간이 부족해요')}}
+function litGet(b,c){try{return JSON.parse(localStorage.getItem('bible.lit2.'+b+'.'+c)||'null')}catch(e){return null}}
+function litSet(b,c,o){try{localStorage.setItem('bible.lit2.'+b+'.'+c,JSON.stringify(o))}catch(e){toast('저장 공간이 부족해요')}}
 let litAb=null,litKey='',litTried={};
+function litHtml(o){if(typeof o==='string')o={t:o,p:''};return `<div><b>직역</b> ${esc(o.t||'')}</div>`+(o.p?`<div class="pr"><b>발음</b> ${esc(o.p)}</div>`:'')}
 function litMsg(t,btn){const e=$('#litBar');if(e)e.innerHTML=t+(btn?` <button class="oa" id="litGo">${btn}</button>`:'')}
 async function litRun(b,c,force){const K=b+'.'+c;if(litKey===K&&litAb&&!force)return;litAb?.abort();litAb=new AbortController();litKey=K;const sig=litAb.signal;
  const og=O.text[K];if(!og)return;const he=og.lang==='he';const have=force?{}:(litGet(b,c)||{});
  await aiLoad();if(sig.aborted)return;if(!AI){litMsg(NOAI);litKey='';return}
  const nums=Object.keys(og.v).map(Number).filter(n=>!have[n]&&plainO(og.v[n]).trim()).sort((a,b)=>a-b);
  if(!nums.length){litMsg('한국어 직역이 다 들어 있어요.','직역 다시 받기');litKey='';return}
- const res=Object.assign({},have);const show=(n,t)=>{if(litKey!==K||pos.b!==b||pos.c!==c)return;const d=document.querySelector(`.lit[data-lit="${n}"]`);if(d){d.textContent='직역: '+t;d.hidden=false}};
+ const res=Object.assign({},have);const show=(n,o)=>{if(litKey!==K||pos.b!==b||pos.c!==c)return;const d=document.querySelector(`.lit[data-lit="${n}"]`);if(d){d.innerHTML=litHtml(o);d.hidden=false}};
  for(let i=0;i<nums.length;i+=30){const part=nums.slice(i,i+30);
   litMsg(`한국어 직역을 받는 중이에요… (${i}/${nums.length}절)`);
   const src=part.map(n=>n+' | '+plainO(og.v[n])).join('\n');
   const prompt=`당신은 ${he?'히브리어':'헬라어'} 성경 원문 전문가입니다. 아래 ${B[b].n} ${c+1}장 ${he?'히브리어(WLC)':'헬라어(Nestle 1904)'} 원문을 절마다 한국어로 직역하세요.
 규칙:
-- 원문의 어순과 문법(시제, 태, 수, 접속사 '그리고/와우' 등)을 최대한 살린 직역으로, 다른 한국어 번역(개역개정 등)을 베끼지 마세요.
-- 고유명사는 개역개정 표기(예: 여호와, 예수, 아브라함)를 쓰세요. 원문에 없는데 뜻을 위해 넣은 말은 [ ]로 표시하세요.
-- 한 절에 한 줄, 형식은 정확히 "절번호|직역". 다른 설명, 제목, 마크다운은 쓰지 마세요.
+- 한 절에 한 줄, 형식은 정확히 "절번호|직역|발음". 칸은 | 로만 나누고, 다른 설명, 제목, 마크다운은 쓰지 마세요.
+- 직역 칸: 원문의 뜻을 한국어 문장으로 옮긴 것만 쓰세요. 원어 발음이나 음역을 절대 넣지 마세요. 원문의 어순과 문법(시제, 태, 수, 접속사 '그리고' 등)을 최대한 살리고, 개역개정 등 다른 번역을 베끼지 마세요. 고유명사는 개역개정 표기(여호와, 예수, 아브라함 등)를 쓰고, 원문에 없지만 뜻을 위해 넣은 말은 [ ]로 표시하세요.
+- 발음 칸: 원문을 단어 순서대로 한글로 소리 나는 대로 적으세요. 단어 사이는 띄어 쓰세요. ${he?'히브리어는 현대 학계 표준 발음(예: 베레쉬트 바라 엘로힘)':'헬라어는 학교식(에라스무스) 발음(예: 엔 아르케 엔 호 로고스)'}으로 적으세요.
+예시: 1|태초에 창조하셨다 하나님이 그 하늘들과 그 땅을|베레쉬트 바라 엘로힘 에트 하샤마임 베에트 하아레츠
 원문:
 ${src}`;
-  let seen=new Set();const parse=t=>{for(const line of t.split('\n')){const m=line.match(/^\s*(\d+)\s*[|｜:.]\s*(.+?)\s*$/);if(m&&part.includes(+m[1])){res[m[1]]=m[2].replace(/^직역\s*[:：]\s*/,'');show(m[1],res[m[1]])}}};
+  let seen=new Set();const parse=t=>{for(const line of t.split('\n')){const m=line.match(/^\s*(\d+)\s*[|｜]\s*([^|｜]+?)\s*(?:[|｜]\s*(.*?)\s*)?$/);if(m&&part.includes(+m[1])){res[m[1]]={t:m[2].replace(/^직역\s*[:：]\s*/,''),p:(m[3]||'').replace(/^발음\s*[:：]\s*/,'')};show(m[1],res[m[1]])}}};
   try{await AI(prompt,{signal:sig,modelTier:'default',onText:({text})=>{const lines=text.split('\n');lines.pop();parse(lines.join('\n'))}}).then(r=>{if(r?.text)parse(r.text)})}
   catch(e){if(e?.name==='AbortError')return;litSet(b,c,res);litKey='';litMsg(e?.code==='rate_limited'?'요청이 많아 잠시 멈췄어요.':'직역을 다 받지 못했어요.','이어서 받기');return}
   litSet(b,c,res);if(sig.aborted)return}
@@ -274,7 +276,7 @@ function renderRead(){
  const lang=og?.lang==='he'?'he':'grc';const LT=hasO&&mode!=='ko'?litGet(pos.b,pos.c):null;
  const books=(a,z)=>B.slice(a,z).map((b,i)=>`<button data-b="${i+a}" class="${i+a===pos.b?'on':''}">${AB[i+a]}</button>`).join('');
  const vs=ch.map((t,i)=>{const n=i+1,k=key(pos.b,pos.c,n),o=og?.v[n];
-  const ko=mode!=='or'?kwords(pos.b,pos.c,n,t):'';const or=mode!=='ko'&&o?`<span class="o" lang="${lang}">${words(o)}<button class="oa" data-oa="${pos.b}.${pos.c}.${n}" title="단어 뜻·직역·개역개정 비교">원문 분석</button></span><div class="lit" data-lit="${n}"${LT?.[n]?'':' hidden'}>직역: ${esc(LT?.[n]||'')}</div>`:'';
+  const ko=mode!=='or'?kwords(pos.b,pos.c,n,t):'';const or=mode!=='ko'&&o?`<span class="o" lang="${lang}">${words(o)}<button class="oa" data-oa="${pos.b}.${pos.c}.${n}" title="단어 뜻·직역·개역개정 비교">원문 분석</button></span><div class="lit" data-lit="${n}"${LT?.[n]?'':' hidden'}>${LT?.[n]?litHtml(LT[n]):''}</div>`:'';
   if(mode==='or'&&!o)return '';
   return `<div class="v${saved.some(s=>s.k===k)?' saved':''}" data-v="${n}"${hAttr(pos.b,pos.c,n)}><span class="n">${n}</span>${ko}${or}</div>${memoHtml(pos.b,pos.c,n)}`}).join('');
  
