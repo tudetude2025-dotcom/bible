@@ -386,12 +386,17 @@ function rdWatch(){const k=pos.b+'.'+pos.c;if(RDA.k!==k){RDA.k=k;RDA.t0=Date.now
 let ODB=null,ODBP=null,odbOpen=false;
 function odbLoad(){if(ODB)return Promise.resolve(ODB);const k='bible.odb.'+new Date(Date.now()+9*3600e3).toISOString().slice(0,10);const c=store.get(k,null);if(c&&c.title){ODB=c;return Promise.resolve(c)}
  if(!ODBP)ODBP=fetch('https://bible.tudetude2023.workers.dev/odb',{cache:'no-store'}).then(r=>r.json()).then(d=>{ODB=d;if(d.title)store.set(k,d);return d}).catch(()=>{ODBP=null;return null});return ODBP}
-function odbHtml(){const d=ODB;if(!d)return `<div class="daily odb" id="odbCard"><div class="dl">오늘의 묵상</div><p class="muted" style="margin:6px 0 0">불러오는 중이에요…</p></div>`;
+function odbHtml(dd){const d=dd||ODB;if(!d)return `<div class="daily odb" id="odbCard"><div class="dl">오늘의 묵상</div><p class="muted" style="margin:6px 0 0">불러오는 중이에요…</p></div>`;
  const body=(d.body||'').split('\n').filter(x=>x&&x!==d.title);const short=body.slice(0,3).join('\n');
  return `<div class="daily odb" id="odbCard"><div class="dl">오늘의 묵상 · 오늘의 양식</div><h3 class="ot">${esc(d.title||'오늘의 양식')}</h3>${d.passage?`<p class="dr">오늘의 말씀: ${refLink(d.passage)}</p>`:''}
  ${body.length?`<div class="ob">${esc(odbOpen?body.join('\n'):short)}</div>${body.length>3?`<button class="btn" id="odbMore" style="margin-top:8px">${odbOpen?'접기':'전체 읽기'}</button>`:''}`:''}
  <p class="src">출처: <a href="${esc(d.url||'https://www.odbkorea.org/')}" target="_blank" rel="noopener">오늘의 양식 (odbkorea.org)</a> · 사용 허락을 받아 싣습니다.</p></div>`}
-function odbMount(){const box=$('#odbCard');if(!box)return;if(ODB){box.outerHTML=odbHtml();return}odbLoad().then(d=>{const b=$('#odbCard');if(!b)return;if(d&&(d.title||d.body))b.outerHTML=odbHtml();else b.innerHTML='<div class="dl">오늘의 묵상</div><p style="margin:6px 0 0"><a href="https://www.odbkorea.org/" target="_blank" rel="noopener">오늘의 양식에서 오늘 묵상 읽기 ↗</a></p>'})}
+
+function odbVerses(ps){if(!ps)return null;const m=ps.match(/^\s*([가-힣]+)\s*(\d+)\s*[:：]\s*(\d+)(?:\s*[-~]\s*(\d+))?/);if(!m)return null;let b=B.findIndex(x=>x.n===m[1]);if(b<0)b=AB.indexOf(m[1]);const c=+m[2]-1;if(b<0||!B[b].c[c])return null;const v1=+m[3],v2=Math.min(m[4]?+m[4]:v1,B[b].c[c].length);return {b,c,v1,v2,label:ps.trim(),vs:B[b].c[c].slice(v1-1,v2).map((t,i)=>[v1+i,t])}}
+function odbDaily(){if(store.get('bible.dvx','')===new Date().toISOString().slice(0,10))return '';const d=ODB,x=d&&odbVerses(d.passage);if(!x)return '';const dt=new Date();
+ return `<div class="daily" id="dvCard"><button class="x" id="dvX" aria-label="오늘은 닫기">×</button><div class="dl">오늘의 말씀 · ${dt.getMonth()+1}월 ${dt.getDate()}일</div>${x.vs.map(([n,t])=>`<p class="dt"><sup>${n}</sup> ${esc(t)}</p>`).join('')}<p class="dr"><a href="#read" data-go="${x.b}.${x.c}.${x.v1}">${esc(B[x.b].n+' '+(x.c+1)+':'+x.v1+(x.v2>x.v1?'-'+x.v2:''))}</a> · <span class="muted">오늘의 양식 본문</span></p></div>`}
+function odbSwapDaily(){const nd=odbDaily();if(!nd)return;const old=document.querySelector('.daily:not(.odb)');if(old)old.outerHTML=nd}
+function odbMount(){const box=$('#odbCard');if(!box)return;if(box.hidden){if(ODB)odbSwapDaily();else odbLoad().then(d=>{if(d)odbSwapDaily()});return}if(ODB){box.outerHTML=odbHtml();odbSwapDaily();return}odbLoad().then(d=>{const b=$('#odbCard');if(!b)return;if(d&&(d.title||d.body)){b.outerHTML=odbHtml();odbSwapDaily()}else b.innerHTML='<div class="dl">오늘의 묵상</div><p style="margin:6px 0 0"><a href="https://www.odbkorea.org/" target="_blank" rel="noopener">오늘의 양식에서 오늘 묵상 읽기 ↗</a></p>'})}
 /* ===== 찬송가 ===== */
 let HY=null,HYP=null,hyQ='',hyN=0;
 function hyLoad(){if(HY)return Promise.resolve(HY);if(!HYP)HYP=fetch('hymns.json').then(r=>r.json()).then(d=>HY=d).catch(()=>{HYP=null;return null});return HYP}
@@ -422,7 +427,7 @@ function renderRead(){
  if(TTS.on&&TTS.k!==pos.b+'.'+pos.c&&!TTS.auto)ttsStop();
  $('#main').innerHTML=`<aside><h3>구약</h3><div class="books">${books(0,39)}</div><h3>신약</h3><div class="books">${books(39,66)}</div></aside>
  <section>
-  ${dailyHtml()}${odbHtml()}<div class="mode" role="group" aria-label="보기">${[['ko','한글'],['par','한글 + 원어'],['or','원어만']].map(([m,l])=>`<button data-m="${m}" class="${mode===m?'on':''}">${l}</button>`).join('')}${toolsHtml()}</div>
+  ${(ODB&&odbDaily())||dailyHtml()}<span id="odbCard" hidden></span><div class="mode" role="group" aria-label="보기">${[['ko','한글'],['par','한글 + 원어'],['or','원어만']].map(([m,l])=>`<button data-m="${m}" class="${mode===m?'on':''}">${l}</button>`).join('')}${toolsHtml()}</div>
   <div class="chead"><h2 id="pkOpen2" style="cursor:pointer" title="목차 열기">${esc(B[pos.b].n)} ${pos.c+1}장 ▾</h2>${hasO?`<span class="orig-tag">${lang==='he'?'히브리어':'헬라어'} 원문 있음</span>`:''}<span>${ch.length}절</span></div>
   ${mode!=='ko'&&!hasO?`<p class="muted">${OL[part]===2?'이 장은 원문이 없어요.':'원문을 불러오는 중이에요… (처음 한 번만 몇 초 걸려요)'}</p>`:''}
   ${mode!=='ko'&&hasO?`<p class="muted">원어 단어를 누르면 원형·형태·뜻이 나와요. 절 끝의 ‘원문 분석’을 누르면 AI가 단어 풀이, 직역, 개역개정 비교를 해 줘요.</p><p class="muted" id="litBar"></p>`:''}
@@ -556,21 +561,21 @@ const QPLAN=[['막',1,16],['시',1,20],['창',1,25],['빌',1,4],['룻',1,4],['�
 let QP=null;function qplan(){if(QP)return QP;QP=[];for(const [a,c1,c2] of QPLAN){const b=AB.indexOf(a);for(let c=c1-1;c<c2;c++){const n=B[b].c[c].length,k=Math.ceil(n/16),sz=Math.ceil(n/k);for(let i=0;i<k;i++)QP.push({b,c,v1:i*sz+1,v2:Math.min(n,(i+1)*sz)})}}return QP}
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 let qDay=null;
-function qFor(ds){const [y,m,d]=ds.split('-').map(Number);const n=Math.round((new Date(y,m-1,d)-new Date(2026,11,14))/864e5);const P=qplan();return P[((n%P.length)+P.length)%P.length]}
+function qFor(ds){const fx=store.get('bible.qtref.'+ds,null);if(fx&&B[fx.b]?.c[fx.c])return fx;const od=store.get('bible.odb.'+ds,null);const ov=od&&typeof odbVerses==='function'&&B.length?odbVerses(od.passage):null;if(ov){const r={b:ov.b,c:ov.c,v1:ov.v1,v2:ov.v2,odb:1};store.set('bible.qtref.'+ds,r);return r}const [y,m,d]=ds.split('-').map(Number);const n=Math.round((new Date(y,m-1,d)-new Date(2026,11,14))/864e5);const P=qplan();return P[((n%P.length)+P.length)%P.length]}
 const QF=[['obs','관찰','본문에 무엇이 쓰여 있나요? 누가, 언제, 어디서, 무엇을 했는지, 반복되는 단어와 명령·약속을 적어 보세요.'],['god','하나님은 어떤 분인가요','이 본문에서 드러나는 하나님(예수님, 성령님)의 성품과 일하심을 적어 보세요.'],['me','나에게 주시는 말씀','이 말씀이 오늘 내 삶의 어떤 부분을 비추나요? 깨달은 것, 회개할 것, 붙들 약속을 적어 보세요.'],['act','적용','오늘 실천할 일 한 가지를 구체적으로 적어 보세요. (누구에게, 언제, 무엇을)'],['pray','기도','받은 말씀으로 짧게 기도문을 써 보세요.']];
 function qGet(ds){return store.get('bible.qt.'+ds,{})}
 function qSet(ds,o){store.set('bible.qt.'+ds,o);const idx=store.get('bible.qt.idx',[]);if(!idx.includes(ds)){idx.push(ds);store.set('bible.qt.idx',idx)}}
 function renderQT(){
- const today=ymd(new Date());const ds=qDay||today;const q=qFor(ds);const ch=B[q.b].c[q.c];const label=B[q.b].n+' '+(q.c+1)+':'+q.v1+'-'+q.v2;const N=qGet(ds);
+ const today=ymd(new Date());const ds=qDay||today;if(ds===today&&!ODB&&!store.get('bible.qtref.'+ds,null)){odbLoad().then(d=>{if(d&&d.title&&location.hash==='#qt')renderQT()})}const q=qFor(ds);const ch=B[q.b].c[q.c];const label=B[q.b].n+' '+(q.c+1)+':'+q.v1+'-'+q.v2;const N=qGet(ds);
  const [y,m,d]=ds.split('-').map(Number);const wd='일월화수목금토'[new Date(y,m-1,d).getDay()];
  const vs=ch.slice(q.v1-1,q.v2).map((t,i)=>`<div class="v" data-v="${q.v1+i}"${hAttr(q.b,q.c,q.v1+i)}><span class="n">${q.v1+i}</span>${kwords(q.b,q.c,q.v1+i,t)}</div>${memoHtml(q.b,q.c,q.v1+i)}`).join('');
  const idx=store.get('bible.qt.idx',[]).filter(x=>{const o=qGet(x);return Object.values(o).some(v=>typeof v==='string'&&v.trim()&&v!==o.study)}).sort().reverse();
  $('#main').innerHTML=`<section class="wide qt" style="max-width:860px">
  <div class="qtnav"><button class="btn" id="qPrev">← 어제</button><button class="btn" id="qToday">오늘</button><button class="btn" id="qNext">내일 →</button><span class="muted">${y}년 ${m}월 ${d}일 (${wd})${ds===today?' · 오늘':''}</span></div>
- <div class="qtref">${esc(label)}</div><p class="muted" style="margin:0 0 14px">매일 큐티 · 마가복음부터 시편, 창세기, 요한복음 등을 하루 10~16절씩 읽어요</p>
+ <div class="qtref">${esc(label)}</div><p class="muted" style="margin:0 0 14px">${q.odb?'오늘의 양식 본문으로 큐티해요':'매일 큐티 · 마가복음부터 시편, 창세기, 요한복음 등을 하루 10~16절씩 읽어요'}</p>
  <h3>1. 마음 열기</h3><p class="hint">“주님, 오늘 이 말씀으로 제게 말씀해 주세요. 제 눈을 열어 주의 법의 놀라운 것을 보게 하소서.” (시 119:18)</p>
  <h3>2. 본문 읽기</h3><p class="hint">천천히 두 번 읽어요. 마음에 남는 절을 눌러 두면 해설을 볼 수 있어요.</p>
- ${penBar()}<div class="qtbox text">${vs}</div>
+ ${penBar()}<div class="qtbox text">${vs}</div>${(()=>{const od=ds===today?ODB:store.get('bible.odb.'+ds,null);return od&&(od.title||od.body)?`<h3>오늘의 묵상</h3><p class="hint">오늘의 양식 묵상글이에요. 본문을 먼저 읽고 펼쳐 보세요.</p>`+odbHtml(od):''})()}
  <div class="acts" id="acts"><span id="selN"></span><span class="hcs" aria-label="형광펜"><button class="hc" data-hc="y" style="background:#ffe066" aria-label="노랑"></button><button class="hc" data-hc="g" style="background:#8ce99a" aria-label="초록"></button><button class="hc" data-hc="b" style="background:#74c0fc" aria-label="파랑"></button><button class="hc" data-hc="p" style="background:#faa2c1" aria-label="분홍"></button><button class="hc" data-hc="v" style="background:#b197fc" aria-label="보라"></button><button class="hc x" data-hc="" aria-label="형광펜 지우기">지우기</button></span><button class="btn" id="aMemo">메모</button><button class="btn" id="aSave">저장</button><button class="btn" id="aCopy">복사</button><button class="btn" id="aEx">해설</button><button class="btn" id="aClr">선택 해제</button></div>
  <h3>3. 연구 도움</h3><p class="hint">본문 배경, 흐름, 핵심 원어 단어, 함께 읽을 구절, 묵상 질문을 정리해 드려요. 먼저 스스로 관찰해 본 뒤에 열어 보세요.</p>
  <button class="btn pri" id="qStudy">연구 도움 ${N.study?'다시 ':''}받기</button><div class="qtbox study" id="qStudyOut" style="margin-top:10px;${N.study?'':'display:none'}">${esc(N.study||'')}</div>
@@ -785,7 +790,7 @@ document.addEventListener('click',async e=>{const t=e.target;
  const cc=t.closest('[data-cc]');if(cc){$('#lex').classList.remove('show');concord(cc.dataset.cc);return}
  if(t.closest('#sheet [data-go]'))$('#sheet').classList.remove('show');
  if(t.id==='syncOn'){syncOn();return}if(t.id==='syncGo'){syncNow(true);return}if(t.id==='syncOff'){localStorage.removeItem('bible.sync.id');renderSaved();toast('이 기기의 연결을 끊었어요');return}
- if(t.id==='odbMore'){odbOpen=!odbOpen;odbMount();return}
+ if(t.id==='odbMore'){odbOpen=!odbOpen;const c=$('#odbCard');if(c){const ds=(location.hash==='#qt'&&typeof qDay!=='undefined'&&qDay)||'';c.outerHTML=odbHtml(ds?store.get('bible.odb.'+ds,null):ODB)}return}
  const hn=t.closest('[data-hyn],[data-hyg]');if(hn){hyN=+(hn.dataset.hyn||hn.dataset.hyg);renderHymn();scrollTo(0,0);return}if(t.id==='hyBack'){hyN=0;renderHymn();return}
  const sy=t.closest('[data-say]');if(sy){sayW(sy.dataset.say,sy.dataset.sst);return}
  const oa=t.closest('[data-oa]');if(oa){const [b,c,v]=oa.dataset.oa.split('.').map(Number);$('#lex').classList.remove('show');origAnalyze(b,c,v);return}
