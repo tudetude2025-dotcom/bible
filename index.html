@@ -131,6 +131,9 @@ footer{max-width:1240px;margin:auto;padding:0 16px 32px;color:var(--mute);font-s
 .daily{position:relative;background:var(--soft);border-left:4px solid var(--wine2);border-radius:14px;padding:14px 44px 12px 18px;margin:0 0 16px}
 .daily .dl{font-weight:700;color:var(--wine2);font-size:14px}.daily .dt{font:19px/1.7 'Gowun Batang',serif;margin:6px 0 4px}.daily .dr{margin:0;font-size:14px}.daily .dr a{color:var(--teal);font-weight:600}.daily .dm{margin:6px 0 0;color:var(--mute);font-size:14px}
 .daily .x{position:absolute;right:8px;top:6px;border:0;background:none;font-size:22px;color:var(--mute)}
+.text .v.rd>.n::after{content:'✓';color:var(--teal);font-size:11px;margin-left:2px}
+.tdv{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}.tdv span{background:var(--soft);border-radius:10px;padding:6px 10px;font-size:14px}
+.chs button.part{box-shadow:inset 0 -4px 0 var(--teal)}
 a.rlink{color:var(--teal);font-weight:600;text-decoration:underline}
 .syncb{background:var(--soft);border-radius:14px;padding:14px 16px;margin:0 0 18px}.syncb input{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg)}
 </style>
@@ -294,7 +297,7 @@ function ttsSay(n){if(!TTS.on||TTS.k!==pos.b+'.'+pos.c)return;const ch=B[pos.b].
  document.querySelectorAll('.v.tts').forEach(x=>x.classList.remove('tts'));
  const u=new SpeechSynthesisUtterance(n===0?`${B[pos.b].n} ${pos.c+1}장`:ch[n-1]);const vo=koVoice();if(vo)u.voice=vo;u.lang='ko-KR';u.rate=store.get('bible.ttsrate',1);
  if(n>0){const el=document.querySelector(`.v[data-v="${n}"]`);if(el){el.classList.add('tts');el.scrollIntoView({block:'center',behavior:'smooth'})}}
- u.onend=()=>{if(TTS.on)ttsSay(n+1)};u.onerror=e=>{if(e.error!=='interrupted'&&e.error!=='canceled')ttsStop()};speechSynthesis.speak(u)}
+ u.onend=()=>{if(n>0)rvMark(pos.b,pos.c,n);if(TTS.on)ttsSay(n+1)};u.onerror=e=>{if(e.error!=='interrupted'&&e.error!=='canceled')ttsStop()};speechSynthesis.speak(u)}
 /* 원어 용례 */
 async function concord(st){const he=st[0]==='H',part=he?'he':'gr';const sh=$('#sheet');$('#shT').textContent=st+' 나오는 곳';$('#shQ').textContent='';$('#shB').textContent='찾는 중이에요…';sh.classList.add('show');
  await loadOrig(part);const L=await loadLex();const num=st.slice(1),hits=[];let cnt=0;
@@ -310,9 +313,22 @@ function refLink(t){return esc(t||'').replace(refRe(),(m,n,c,v1,v2)=>{let b=B.fi
 function dailyHtml(){const d=new Date(),key=d.toISOString().slice(0,10);if(store.get('bible.dvx','')===key)return '';
  const all=[];TOPICS.forEach(t=>t.p.forEach(r=>all.push([t,r])));const day=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);const [t,r]=all[(day*7)%all.length];let x;try{x=pick(r)}catch(e){return ''}
  return `<div class="daily"><button class="x" id="dvX" aria-label="오늘은 닫기">×</button><div class="dl">오늘의 말씀 · ${d.getMonth()+1}월 ${d.getDate()}일</div><p class="dt">${esc(x.t)}</p><p class="dr"><a href="#read" data-go="${x.b}.${x.c}.${x.v}">${esc(x.label)}</a> · <span class="muted">${esc(t.n)}</span></p><p class="dm">${esc(t.d)}</p></div>`}
+/* 절 단위 읽음 */
+const RV=store.get('bible.readv',{});
+function rvSave(){store.set('bible.readv',RV)}
+function rvAll(b,c,on){const k=b+'.'+c;if(on)RV[k]=B[b].c[c].map((_,i)=>i+1);else delete RV[k];rvSave();document.querySelectorAll('.text .v').forEach(el=>el.classList.toggle('rd',on))}
+function rvMark(b,c,v){const k=b+'.'+c,a=RV[k]||(RV[k]=[]);if(a.includes(v))return;a.push(v);rvSave();if(pos.b===b&&pos.c===c){document.querySelector(`.text .v[data-v="${v}"]`)?.classList.add('rd')}
+ if(a.length>=B[b].c[c].length&&!isRd(b,c)&&!RDA.no.has(k)){setRd(b,c,true);if(pos.b===b&&pos.c===c){const bt=$('#rdThis');if(bt){bt.classList.add('on');bt.textContent='✓ 읽음'}}toast(ref(b,c)+'장을 다 읽었어요 ✓')}}
+let rvObs=null;const rvT=new Map();
+function rvWatch(){rvObs?.disconnect();rvT.forEach(t=>clearTimeout(t));rvT.clear();const b=pos.b,c=pos.c,a=RV[b+'.'+c]||[];const els=[...document.querySelectorAll('.text .v')];
+ els.forEach(el=>{if(a.includes(+el.dataset.v))el.classList.add('rd')});if(!('IntersectionObserver' in window))return;
+ rvObs=new IntersectionObserver(es=>{for(const e of es){const v=+e.target.dataset.v;if(!v)continue;const seen=e.isIntersecting&&(e.intersectionRatio>=0.5||(e.rootBounds&&e.intersectionRect.height>=e.rootBounds.height*0.5));
+  if(seen){if(!rvT.has(v)&&!e.target.classList.contains('rd')){const len=(B[b].c[c][v-1]||'').length;rvT.set(v,setTimeout(()=>{rvT.delete(v);if(pos.b===b&&pos.c===c&&(location.hash||'#read')==='#read')rvMark(b,c,v)},Math.min(6000,Math.max(1000,len*45))))}}
+  else if(rvT.has(v)){clearTimeout(rvT.get(v));rvT.delete(v)}}},{threshold:[0,0.25,0.5,0.75,1],rootMargin:'-8% 0px -12% 0px'});
+ els.forEach(el=>{if(!el.classList.contains('rd'))rvObs.observe(el)})}
+function rvStat(a,z){let n=0,t=0;for(let b=a;b<z;b++)for(let c=0;c<B[b].c.length;c++){t+=B[b].c[c].length;n+=Math.min((RV[b+'.'+c]||[]).length,B[b].c[c].length)}return {n,t,p:t?n/t*100:0}}
 /* 자동 통독 체크 */
 const RDNEED=5000;const RDA={k:'',t0:0,no:new Set()};
-addEventListener('scroll',()=>{if((location.hash||'#read')!=='#read')return;const pg=document.querySelector('.pager');if(pg&&pg.getBoundingClientRect().top<innerHeight&&Date.now()-RDA.t0>=RDNEED)autoRd()},{passive:true});let rdObs=null;
 function autoRd(force){const k=pos.b+'.'+pos.c;if(RDA.no.has(k)||isRd(pos.b,pos.c))return;const need=RDNEED;
  if(force||Date.now()-RDA.t0>=need){setRd(pos.b,pos.c,true);const bt=$('#rdThis');if(bt){bt.classList.add('on');bt.textContent='✓ 읽음'}toast('이 장을 통독에 체크했어요')}}
 function rdWatch(){const k=pos.b+'.'+pos.c;if(RDA.k!==k){RDA.k=k;RDA.t0=Date.now()}rdObs?.disconnect();const pg=$('.pager');if(!pg||!('IntersectionObserver' in window))return;
@@ -340,13 +356,13 @@ function renderRead(){
   <div class="pager"><button class="btn" id="prev">← 이전 장</button><button class="btn readbtn${isRd(pos.b,pos.c)?' on':''}" id="rdThis">${isRd(pos.b,pos.c)?'✓ 읽음':'이 장 읽음'}</button><button class="btn" id="next">다음 장 →</button></div>
  </section>`;
  store.set('bible.pos',pos);hl();
- rdWatch();
+ rvWatch();
  const LK=pos.b+'.'+pos.c;if(litKey&&litKey!==LK){litAb?.abort();litKey=''}
  if(mode!=='ko'&&hasO){const o=litGet(pos.b,pos.c)||{},tot=Object.keys(og.v).filter(n=>plainO(og.v[n]).trim()).length,got=Object.keys(o).length;
   if(litKey===LK)litMsg('한국어 직역을 받는 중이에요…');else if(got>=tot)litMsg('한국어 직역이 들어 있어요.','직역 다시 받기');else if(!litTried[LK]){litTried[LK]=1;litRun(pos.b,pos.c)}else litMsg('한국어 직역이 아직 없어요.','직역 받기')}
 }
 
-function move(d){if(d>0)autoRd();if(TTS.on&&!TTS.auto)ttsStop();let {b,c}=pos;c+=d;if(c<0){b=(b+65)%66;c=B[b].c.length-1}else if(c>=B[b].c.length){b=(b+1)%66;c=0}pos={b,c};renderRead();scrollTo(0,0);flip(d)}
+function move(d){if(TTS.on&&!TTS.auto)ttsStop();let {b,c}=pos;c+=d;if(c<0){b=(b+65)%66;c=B[b].c.length-1}else if(c>=B[b].c.length){b=(b+1)%66;c=0}pos={b,c};renderRead();scrollTo(0,0);flip(d)}
 window.__mv=d=>move(d);window.__pen=()=>!!pen;
 function flip(d){const sec=$('#main section');if(!sec||matchMedia('(prefers-reduced-motion: reduce)').matches)return;sec.classList.remove('flipN','flipP');void sec.offsetWidth;sec.classList.add(d>0?'flipN':'flipP');$('#main').classList.add('flipping');setTimeout(()=>{sec.classList.remove('flipN','flipP');$('#main').classList.remove('flipping')},700)}
 
@@ -532,17 +548,17 @@ let painting=false,skipClick=false;
 
 let RD=store.get('bible.read',{});
 const isRd=(b,c)=>!!RD[b+'.'+c];
-function setRd(b,c,on){if(on)RD[b+'.'+c]=Date.now();else delete RD[b+'.'+c];store.set('bible.read',RD)}
+function setRd(b,c,on){{const k=b+'.'+c;if(on)RV[k]=B[b].c[c].map((_,i)=>i+1);else delete RV[k];rvSave()}if(on)RD[b+'.'+c]=Date.now();else delete RD[b+'.'+c];store.set('bible.read',RD)}
 function tdStat(a,z){let n=0,t=0;for(let b=a;b<z;b++){t+=B[b].c.length;for(let c=0;c<B[b].c.length;c++)if(isRd(b,c))n++}return {n,t,p:t?n/t*100:0}}
 const pct=x=>(x>=99.95&&x<100?99.9:Math.floor(x*10)/10).toFixed(1)+'%';
 let tdOpen=new Set();
 function renderTD(){const all=tdStat(0,66),ot=tdStat(0,39),nt=tdStat(39,66);let doneBooks=0;for(let b=0;b<66;b++)if(tdStat(b,b+1).p===100)doneBooks++;
  const k=(l,s)=>`<div class="tdk"><span>${l}</span><b>${pct(s.p)}</b><span>${s.n.toLocaleString()} / ${s.t.toLocaleString()}장</span><div class="bar2"><i style="width:${s.p}%"></i></div></div>`;
  const book=b=>{const s=tdStat(b,b+1);return `<details class="tdb${s.p===100?' done':''}" data-tdb="${b}"${tdOpen.has(b)?' open':''}><summary><span class="nm">${esc(B[b].n)}</span><span class="bar2"><i style="width:${s.p}%"></i></span><span class="pc">${s.n}/${s.t}장 ${s.p===100?'완독':Math.floor(s.p)+'%'}</span></summary>
-  <div class="chs">${B[b].c.map((_,c)=>`<button class="${isRd(b,c)?'on':''}" data-rd="${b}.${c}" aria-pressed="${isRd(b,c)}">${c+1}</button>`).join('')}</div>
+  <div class="chs">${B[b].c.map((_,c)=>`<button class="${isRd(b,c)?'on':(RV[b+'.'+c]||[]).length?'part':''}" data-rd="${b}.${c}" aria-pressed="${isRd(b,c)}">${c+1}</button>`).join('')}</div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;padding:4px 0"><button class="btn" data-rdall="${b}">${s.p===100?'모두 해제':'모두 읽음'}</button><button class="btn" data-go="${b}.${(B[b].c.findIndex((_,c)=>!isRd(b,c))+B[b].c.length)%B[b].c.length}.0">${s.p===100?'다시 읽기':'이어 읽기'}</button></div></details>`};
  const last=Object.entries(RD).sort((a,b)=>b[1]-a[1])[0];let next='';if(last){const [b,c]=last[0].split('.').map(Number);let nb=b,nc=c+1;if(nc>=B[nb].c.length){nb=(nb+1)%66;nc=0}next=`<p>마지막으로 읽은 곳: <b>${esc(ref(b,c))}장</b> · <a href="#read" data-go="${nb}.${nc}.0">다음 장 ${esc(ref(nb,nc))}장 읽기 →</a></p>`}
- $('#main').innerHTML=`<section class="wide" style="max-width:900px"><h2 style="font:700 32px/1.1 'Gowun Batang',serif;color:var(--wine2);margin:0 0 6px">통독 현황</h2>
+ $('#main').innerHTML=`<section class="wide" style="max-width:900px"><h2 style="font:700 32px/1.1 'Gowun Batang',serif;color:var(--wine2);margin:0 0 6px">통독 현황</h2><div class="tdv">${[["전체",0,66],["구약",0,39],["신약",39,66]].map(([l,a,z])=>{const r=rvStat(a,z);return `<span>${l} 절 기준 <b>${r.p.toFixed(1)}%</b> (${r.n.toLocaleString()} / ${r.t.toLocaleString()}절)</span>`}).join("")}</div>
  <p class="muted" style="margin:0">읽은 장을 체크하면 진도가 올라가요. 읽기 화면 아래 ‘이 장 읽음’ 버튼으로도 체크돼요. 완독한 책 ${doneBooks}/66권</p>
  <div class="tdtop">${k('전체 66권',all)}${k('구약 39권',ot)}${k('신약 27권',nt)}</div>${next}
  <h3 style="margin:22px 0 4px;color:var(--wine2)">구약</h3>${[...Array(39).keys()].map(book).join('')}
@@ -618,7 +634,7 @@ ${vid?'':'\n----- 자막 시작 -----\n'+txt.slice(0,120000)+'\n----- 자막 끝
  catch(e){if(e?.name==='AbortError')return;out.textContent=e?.code==='rate_limited'?'요청이 많거나 오늘 무료 사용량을 다 썼어요. 잠시 뒤에 다시 해 주세요.':'요약하지 못했어요. 공개 영상인지 확인하고 다시 눌러 주세요. 계속 안 되면 자막·원고를 붙여 넣어 보세요.'}}
 
 /* ===== 기록 동기화 (휴대폰↔컴퓨터) ===== */
-const SYNCURL='https://bible.tudetude2023.workers.dev/sync/';const SYNCK=['bible.hl','bible.hlc','bible.memo','bible.saved','bible.read','bible.sermons','bible.qt.idx'];
+const SYNCURL='https://bible.tudetude2023.workers.dev/sync/';const SYNCK=['bible.hl','bible.hlc','bible.memo','bible.saved','bible.read','bible.readv','bible.sermons','bible.qt.idx'];
 function syncKeys(){const out=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(SYNCK.includes(k)||/^bible\.qt\.\d{4}-\d\d-\d\d$/.test(k))out.push(k)}return out.sort()}
 function snap(){const o={};for(const k of syncKeys())o[k]=localStorage.getItem(k);return o}
 function syncId(){return localStorage.getItem('bible.sync.id')||''}
@@ -713,7 +729,7 @@ document.addEventListener('click',async e=>{const t=e.target;
  const rd=t.closest('[data-rd]');if(rd){const [b,c]=rd.dataset.rd.split('.').map(Number);setRd(b,c,!isRd(b,c));tdOpen.add(b);renderTD();return}
  const ra=t.closest('[data-rdall]');if(ra){const b=+ra.dataset.rdall;const on=tdStat(b,b+1).p<100;B[b].c.forEach((_,c)=>setRd(b,c,on));tdOpen.add(b);renderTD();return}
  if(t.id==='rdReset'){if(t.dataset.ok){RD={};store.set('bible.read',RD);renderTD()}else{t.dataset.ok=1;t.textContent='한 번 더 누르면 모두 지워져요'}return}
- if(t.id==='rdThis'){const on=!isRd(pos.b,pos.c);if(!on)RDA.no.add(pos.b+'.'+pos.c);setRd(pos.b,pos.c,on);t.classList.toggle('on',on);t.textContent=on?'✓ 읽음':'이 장 읽음';toast(on?'읽음으로 체크했어요':'체크를 해제했어요');return}
+ if(t.id==='rdThis'){const on=!isRd(pos.b,pos.c);if(!on)RDA.no.add(pos.b+'.'+pos.c);rvAll(pos.b,pos.c,on);setRd(pos.b,pos.c,on);t.classList.toggle('on',on);t.textContent=on?'✓ 읽음':'이 장 읽음';toast(on?'읽음으로 체크했어요':'체크를 해제했어요');return}
  const hf=t.closest('[data-hf]');if(hf){const c=hf.dataset.hf;document.querySelectorAll('[data-hrow]').forEach(r=>r.style.display=!c||r.dataset.hrow===c?'':'none');return}
  const hc=t.closest('[data-hc]');if(hc){const col=hc.dataset.hc;for(const n of sel){const k=key(pos.b,pos.c,n);if(col)HL[k]=col;else delete HL[k];const el=document.querySelector(`.v[data-v="${n}"]`);if(el){if(col)el.dataset.h=col;else el.removeAttribute('data-h')}}store.set('bible.hl',HL);
   sel.clear();document.querySelectorAll('.v.sel').forEach(x=>x.classList.remove('sel'));updActs();toast(col?'형광펜을 칠했어요':'형광펜을 지웠어요');return}
