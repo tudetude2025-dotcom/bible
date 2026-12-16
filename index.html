@@ -352,18 +352,33 @@ ${src}`;
 let FS=store.get('bible.fs',18);function fsApply(){document.documentElement.style.setProperty('--fs',FS+'px')}fsApply();
 function thApply(){const t=store.get('bible.theme','');if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme}thApply();
 function isDark(){const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches}
-function toolsHtml(){return `<span class="tools"><button class="tb" id="fsD" aria-label="글자 작게">가−</button><button class="tb" id="fsU" aria-label="글자 크게">가+</button><button class="tb" id="thm" aria-label="밤/낮 모드">${isDark()?'☀️':'🌙'}</button><button class="tb${TTS.on?' on':''}" id="ttsB">${TTS.on?'■ 멈춤':'🔊 듣기'}</button></span>`}
+function toolsHtml(){return `<span class="tools"><button class="tb" id="fsD" aria-label="글자 작게">가−</button><button class="tb" id="fsU" aria-label="글자 크게">가+</button><button class="tb" id="thm" aria-label="밤/낮 모드">${isDark()?'☀️':'🌙'}</button><button class="tb${TTS.on?' on':''}" id="ttsB">${TTS.on?'■ 멈춤':'🔊 듣기'}</button><button class="tb" id="ttsV" aria-label="읽어 주기 목소리 설정">🎙 목소리</button></span>`}
 /* 낭독 */
 const TTS={on:false,k:'',v:0};
-function koVoice(){try{return speechSynthesis.getVoices().find(v=>/^ko/i.test(v.lang))}catch(e){return null}}
-function ttsStop(){TTS.on=false;try{speechSynthesis.cancel()}catch(e){}document.querySelectorAll('.v.tts').forEach(x=>x.classList.remove('tts'));const b=$('#ttsB');if(b){b.classList.remove('on');b.textContent='🔊 듣기'}}
+function koVoices(){try{return speechSynthesis.getVoices().filter(v=>/^ko/i.test(v.lang))}catch(e){return []}}
+function vScore(v){const n=v.name;return (/Natural|Neural|Online/i.test(n)?10:0)+(/Google/i.test(n)?6:0)+(/SunHi|InJoon|Hyunsu|Yuna|Heami|Sora/i.test(n)?2:0)+(v.localService===false?1:0)}
+function koVoice(){const L=koVoices();if(!L.length)return null;const want=store.get('bible.ttsvoice','');return L.find(v=>v.name===want)||[...L].sort((a,b)=>vScore(b)-vScore(a))[0]}
+try{speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
+function ttsClean(t){return String(t||'').replace(/[<>\[\]{}]/g,' ').replace(/\s+/g,' ').trim()}
+function ttsVoiceOpen(){const sh=$('#sheet');$('#shT').textContent='읽어 주기 설정';$('#shQ').textContent='목소리와 빠르기를 골라요. 이름에 Natural, Online, Google이 붙은 목소리가 가장 사람 같아요.';
+ const L=koVoices().sort((a,b)=>vScore(b)-vScore(a)),cur=koVoice(),r=store.get('bible.ttsrate',1);
+ $('#shB').innerHTML=(L.length?`<div class="vgrid" style="grid-template-columns:1fr">${L.map(v=>`<button class="vsel${cur&&cur.name===v.name?' on':''}" data-tvo="${esc(v.name)}">${esc(v.name.replace(/^Microsoft\s*/,'').replace(/ - Korean.*$/,''))}${vScore(v)>=6?' · 자연스러움':''}${cur&&cur.name===v.name?' ✓':''}</button>`).join('')}</div>`:'<p class="muted">이 기기에 한국어 목소리가 없어요. 휴대폰 설정 → 텍스트 음성 변환에서 한국어 음성을 내려받거나, 컴퓨터에서는 Edge 브라우저를 써 보세요.</p>')+
+ `<h4 style="margin:14px 0 6px">빠르기</h4><div style="display:flex;gap:6px;flex-wrap:wrap">${[0.8,0.9,1,1.1,1.25].map(x=>`<button class="vsel${r===x?' on':''}" data-trate="${x}" style="flex:1;text-align:center">${x}배</button>`).join('')}</div><button class="btn" data-ttest="1" style="margin-top:12px">🔊 미리 듣기</button>`;
+ sh.classList.add('show')}
+function ttsStop(){TTS.on=false;TTS.run=(TTS.run||0)+1;try{speechSynthesis.cancel()}catch(e){}document.querySelectorAll('.v.tts').forEach(x=>x.classList.remove('tts'));const b=$('#ttsB');if(b){b.classList.remove('on');b.textContent='🔊 듣기'}}
 function ttsStart(v){if(!('speechSynthesis' in window)){toast('이 브라우저는 읽어 주기를 지원하지 않아요');return}TTS.on=true;TTS.k=pos.b+'.'+pos.c;const b=$('#ttsB');if(b){b.classList.add('on');b.textContent='■ 멈춤'}ttsSay(v||1)}
-function ttsSay(n){if(!TTS.on||TTS.k!==pos.b+'.'+pos.c)return;const ch=B[pos.b].c[pos.c];
- if(n>ch.length){autoRd(true);if(store.get('bible.ttsnext',true)){TTS.auto=true;move(1);TTS.auto=false;setTimeout(()=>{TTS.on=true;TTS.k=pos.b+'.'+pos.c;const b=$('#ttsB');if(b){b.classList.add('on');b.textContent='■ 멈춤'}ttsSay(0)},700)}else ttsStop();return}
- document.querySelectorAll('.v.tts').forEach(x=>x.classList.remove('tts'));
- const u=new SpeechSynthesisUtterance(n===0?`${B[pos.b].n} ${pos.c+1}장`:ch[n-1]);const vo=koVoice();if(vo)u.voice=vo;u.lang='ko-KR';u.rate=store.get('bible.ttsrate',1);
- if(n>0){const el=document.querySelector(`.v[data-v="${n}"]`);if(el){el.classList.add('tts');el.scrollIntoView({block:'center',behavior:'smooth'})}}
- u.onend=()=>{if(n>0)rvMark(pos.b,pos.c,n);if(TTS.on)ttsSay(n+1)};u.onerror=e=>{if(e.error!=='interrupted'&&e.error!=='canceled')ttsStop()};speechSynthesis.speak(u)}
+function ttsNextCh(){autoRd(true);if(store.get('bible.ttsnext',true)){TTS.auto=true;move(1);TTS.auto=false;setTimeout(()=>{TTS.on=true;TTS.k=pos.b+'.'+pos.c;const b=$('#ttsB');if(b){b.classList.add('on');b.textContent='■ 멈춤'}ttsSay(0)},500)}else ttsStop()}
+function ttsSay(n){if(!TTS.on||TTS.k!==pos.b+'.'+pos.c)return;const ch=B[pos.b].c[pos.c],K=TTS.k;
+ try{speechSynthesis.cancel()}catch(e){}
+ const vo=koVoice(),rate=store.get('bible.ttsrate',1);const run=++TTS.run||(TTS.run=1);
+ const mk=(text,v,last)=>{const u=new SpeechSynthesisUtterance(text);if(vo)u.voice=vo;u.lang=vo?.lang||'ko-KR';u.rate=rate;u.pitch=1;
+  u.onstart=()=>{if(!TTS.on||TTS.k!==K||TTS.run!==run)return;document.querySelectorAll('.v.tts').forEach(x=>x.classList.remove('tts'));if(v>0){const el=document.querySelector(`.v[data-v="${v}"]`);if(el){el.classList.add('tts');el.scrollIntoView({block:'center',behavior:'smooth'})}}};
+  u.onend=()=>{if(TTS.run!==run)return;if(v>0)rvMark(pos.b,pos.c,v);if(last&&TTS.on&&TTS.k===K)ttsNextCh()};
+  u.onerror=e=>{if(TTS.run!==run)return;if(e.error!=='interrupted'&&e.error!=='canceled')ttsStop()};return u};
+ const list=[];if(n===0){list.push([`${B[pos.b].n} ${pos.c+1}장.`,0]);n=1}
+ for(let v=n;v<=ch.length;v++)list.push([ttsClean(ch[v-1]),v]);
+ if(!list.length){ttsNextCh();return}
+ list.forEach(([t,v],i)=>speechSynthesis.speak(mk(t,v,i===list.length-1)))}
 /* 원어 용례 */
 async function concord(st){const he=st[0]==='H',part=he?'he':'gr';const sh=$('#sheet');$('#shT').textContent=st+' 나오는 곳';$('#shQ').textContent='';$('#shB').textContent='찾는 중이에요…';sh.classList.add('show');
  await loadOrig(part);const L=await loadLex();const num=st.slice(1),hits=[];let cnt=0;
@@ -842,6 +857,10 @@ document.addEventListener('click',async e=>{const t=e.target;if(t.closest?.('#me
  if(t.id==='litGo'){const re=/다시/.test(t.textContent);litRun(pos.b,pos.c,re);return}
  if(t.id==='fsD'||t.id==='fsU'){FS=Math.max(14,Math.min(30,FS+(t.id==='fsU'?2:-2)));store.set('bible.fs',FS);fsApply();return}
  if(t.id==='thm'){store.set('bible.theme',isDark()?'light':'dark');thApply();t.textContent=isDark()?'☀️':'🌙';return}
+ if(t.id==='ttsV'){ttsVoiceOpen();return}
+ if(t.dataset?.tvo){store.set('bible.ttsvoice',t.dataset.tvo);ttsVoiceOpen();if(TTS.on)ttsSay(document.querySelector('.v.tts')?.dataset.v|0||1);return}
+ if(t.dataset?.trate){store.set('bible.ttsrate',+t.dataset.trate);ttsVoiceOpen();if(TTS.on)ttsSay(document.querySelector('.v.tts')?.dataset.v|0||1);return}
+ if(t.dataset?.ttest){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('여호와는 나의 목자시니 내게 부족함이 없으리로다.');const vo=koVoice();if(vo)u.voice=vo;u.lang=vo?.lang||'ko-KR';u.rate=store.get('bible.ttsrate',1);speechSynthesis.speak(u)}catch(e){}return}
  if(t.id==='ttsB'){if(TTS.on)ttsStop();else ttsStart(sel.size?Math.min(...sel):1);return}
  if(t.id==='dvX'){store.set('bible.dvx',new Date().toISOString().slice(0,10));t.closest('.daily')?.remove();return}
  const cc=t.closest('[data-cc]');if(cc){$('#lex').classList.remove('show');concord(cc.dataset.cc);return}
