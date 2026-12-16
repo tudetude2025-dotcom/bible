@@ -177,6 +177,13 @@ section h2,.chead h2,.qtref{font-family:"Noto Sans KR",sans-serif!important;font
  .arr{bottom:calc(92px + env(safe-area-inset-bottom))!important}
  #toast,.toast{bottom:96px!important}
 }
+.odb .ot{font:800 21px/1.35 'Noto Sans KR',sans-serif;margin:6px 0 4px}.odb .ob{white-space:pre-wrap;font:17px/1.85 'Gowun Batang',serif;margin-top:8px}.src{font-size:12px;color:var(--mute);margin:10px 0 0}.src a{color:var(--acc)}
+.hyq{width:100%;max-width:520px;min-height:46px;border:0;border-radius:999px;background:var(--soft);padding:0 18px;font-size:16px;margin:4px 0 14px}
+.hylist{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}.hyi{display:flex;gap:12px;align-items:center;text-align:left;border:0;background:var(--soft);border-radius:16px;padding:12px 14px}.hyi b{color:var(--acc);min-width:34px}
+.hyhead .hyno{display:inline-block;background:var(--accs);color:var(--acc);border-radius:999px;padding:2px 12px;font-weight:800}.hyhead h2{margin:8px 0 2px}
+.hyacts{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.hyacts a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.hyv{background:var(--soft);border-radius:20px;padding:16px 18px;margin:0 0 10px}.hyv p{margin:2px 0;font:19px/1.75 'Gowun Batang',serif}.hyvn{font-weight:800;color:var(--acc);font-size:14px}
+@media(max-width:860px){#bnav{opacity:0;pointer-events:none;transform:translate(-50%,24px)!important;transition:opacity .25s,transform .25s}#bnav.show{opacity:1;pointer-events:auto;transform:translate(-50%,0)!important}}
 </style>
 </head>
 <body>
@@ -190,7 +197,7 @@ section h2,.chead h2,.qtref{font-family:"Noto Sans KR",sans-serif!important;font
    <button class="btn" type="submit">찾기</button>
   </form>
  </div>
- <nav><a href="#read" id="t-read">읽기</a><a href="#qt" id="t-qt">큐티</a><a href="#tongdok" id="t-tongdok">통독 현황</a><a href="#search" id="t-search">상황별 말씀</a><a href="#sermon" id="t-sermon">설교 요약</a><a href="#saved" id="t-saved">메모 · 저장</a><a href="#admin" id="t-admin" class="adm" title="관리자" aria-label="관리자">⚙ 관리</a></nav>
+ <nav><a href="#read" id="t-read">읽기</a><a href="#qt" id="t-qt">큐티</a><a href="#tongdok" id="t-tongdok">통독 현황</a><a href="#search" id="t-search">상황별 말씀</a><a href="#sermon" id="t-sermon">설교 요약</a><a href="#hymn" id="t-hymn">찬송가</a><a href="#saved" id="t-saved">메모 · 저장</a><a href="#admin" id="t-admin" class="adm" title="관리자" aria-label="관리자">⚙ 관리</a></nav>
 </header>
 <main id="main">
  <div class="wide"><p>성경 본문을 불러오는 중이에요… <span id="pct"></span></p><div class="load"><i id="bar"></i></div></div>
@@ -374,6 +381,33 @@ function autoRd(force){const k=pos.b+'.'+pos.c;if(RDA.no.has(k)||isRd(pos.b,pos.
  if(force||Date.now()-RDA.t0>=need){setRd(pos.b,pos.c,true);const bt=$('#rdThis');if(bt){bt.classList.add('on');bt.textContent='✓ 읽음'}toast('이 장을 통독에 체크했어요')}}
 function rdWatch(){const k=pos.b+'.'+pos.c;if(RDA.k!==k){RDA.k=k;RDA.t0=Date.now()}rdObs?.disconnect();const pg=$('.pager');if(!pg||!('IntersectionObserver' in window))return;
  rdObs=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){const w=Math.max(0,RDNEED-(Date.now()-RDA.t0));setTimeout(()=>{if(RDA.k===k&&$('.pager')&&(location.hash||'#read')==='#read'){const r=$('.pager').getBoundingClientRect();if(r.top<innerHeight)autoRd()}},w+50)}});rdObs.observe(pg)}
+
+/* ===== 오늘의 묵상 (오늘의 양식, 사용 허락) ===== */
+let ODB=null,ODBP=null,odbOpen=false;
+function odbLoad(){if(ODB)return Promise.resolve(ODB);const k='bible.odb.'+new Date(Date.now()+9*3600e3).toISOString().slice(0,10);const c=store.get(k,null);if(c&&c.title){ODB=c;return Promise.resolve(c)}
+ if(!ODBP)ODBP=fetch('https://bible.tudetude2023.workers.dev/odb',{cache:'no-store'}).then(r=>r.json()).then(d=>{ODB=d;if(d.title)store.set(k,d);return d}).catch(()=>{ODBP=null;return null});return ODBP}
+function odbHtml(){const d=ODB;if(!d)return `<div class="daily odb" id="odbCard"><div class="dl">오늘의 묵상</div><p class="muted" style="margin:6px 0 0">불러오는 중이에요…</p></div>`;
+ const body=(d.body||'').split('\n').filter(x=>x&&x!==d.title);const short=body.slice(0,3).join('\n');
+ return `<div class="daily odb" id="odbCard"><div class="dl">오늘의 묵상 · 오늘의 양식</div><h3 class="ot">${esc(d.title||'오늘의 양식')}</h3>${d.passage?`<p class="dr">오늘의 말씀: ${refLink(d.passage)}</p>`:''}
+ ${body.length?`<div class="ob">${esc(odbOpen?body.join('\n'):short)}</div>${body.length>3?`<button class="btn" id="odbMore" style="margin-top:8px">${odbOpen?'접기':'전체 읽기'}</button>`:''}`:''}
+ <p class="src">출처: <a href="${esc(d.url||'https://www.odbkorea.org/')}" target="_blank" rel="noopener">오늘의 양식 (odbkorea.org)</a> · 사용 허락을 받아 싣습니다.</p></div>`}
+function odbMount(){const box=$('#odbCard');if(!box)return;if(ODB){box.outerHTML=odbHtml();return}odbLoad().then(d=>{const b=$('#odbCard');if(!b)return;if(d&&(d.title||d.body))b.outerHTML=odbHtml();else b.innerHTML='<div class="dl">오늘의 묵상</div><p style="margin:6px 0 0"><a href="https://www.odbkorea.org/" target="_blank" rel="noopener">오늘의 양식에서 오늘 묵상 읽기 ↗</a></p>'})}
+/* ===== 찬송가 ===== */
+let HY=null,HYP=null,hyQ='',hyN=0;
+function hyLoad(){if(HY)return Promise.resolve(HY);if(!HYP)HYP=fetch('hymns.json').then(r=>r.json()).then(d=>HY=d).catch(()=>{HYP=null;return null});return HYP}
+function renderHymn(){const m=$('#main');if(!HY){m.innerHTML='<section class="wide"><h2>찬송가</h2><p class="muted">찬송가를 불러오는 중이에요…</p></section>';hyLoad().then(d=>{if(location.hash==='#hymn')d?renderHymn():m.innerHTML='<section class="wide"><h2>찬송가</h2><p>찬송가 파일(hymns.json)을 찾지 못했어요.</p></section>'});return}
+ if(hyN&&HY[hyN]){const h=HY[hyN];m.innerHTML=`<section class="wide hymn"><p><button class="btn" id="hyBack">← 목록</button></p><div class="hyhead"><span class="hyno">${hyN}장</span><h2>${esc(h.t)}</h2>${h.e?`<p class="muted">${esc(h.e)}</p>`:''}</div>
+  <div class="hyacts"><button class="btn" data-hyg="${hyN-1}" ${hyN<=1?'disabled':''}>‹ ${hyN-1>0?hyN-1+'장':''}</button><a class="btn pri" href="https://www.youtube.com/results?search_query=${encodeURIComponent('새찬송가 '+hyN+'장 '+h.t)}" target="_blank" rel="noopener">▶ 유튜브에서 듣기</a><button class="btn" data-hyg="${hyN+1}" ${hyN>=645?'disabled':''}>${hyN<645?hyN+1+'장':''} ›</button></div>
+  ${h.v.map(([n,ls])=>`<div class="hyv"><span class="hyvn">${/^\d+$/.test(n)?n+'절':esc(n)}</span>${ls.map(l=>`<p>${esc(l)}</p>`).join('')}</div>`).join('')}
+  <p class="src">가사: 새찬송가 (한국찬송가공회) · 사용 허락을 받아 싣습니다.</p></section>`;return}
+ m.innerHTML=`<section class="wide"><h2>찬송가</h2><p class="muted">새찬송가 645장 · 번호, 제목, 가사 한 구절로 찾아요.</p><input id="hyQ" type="search" placeholder="예: 405, 주의 친절한 팔, 내 영혼이 은총 입어" value="${esc(hyQ)}" class="hyq"><div id="hyL"></div></section>`;hyList()}
+function hyList(){const box=$('#hyL');if(!box||!HY)return;const q=hyQ.trim(),qn=+q;let list=Object.entries(HY).map(([n,h])=>[+n,h]);
+ if(q)list=list.filter(([n,h])=>(qn&&String(n).startsWith(q))||h.t.includes(q)||h.v.some(v=>v[1].some(l=>l.includes(q))));
+ box.innerHTML=`<div class="hylist">${list.slice(0,300).map(([n,h])=>`<button class="hyi" data-hyn="${n}"><b>${n}</b><span>${esc(h.t)}</span></button>`).join('')||'<p class="muted">찾는 찬송이 없어요.</p>'}</div>${list.length>300?`<p class="muted">앞의 300개만 보여요. 더 자세히 검색해 보세요.</p>`:''}`}
+document.addEventListener('input',e=>{if(e.target.id==='hyQ'){hyQ=e.target.value;hyList()}});
+/* 아래 메뉴: 스크롤할 때만 */
+{let ht=null;const show=()=>{const b=document.getElementById('bnav');if(!b)return;b.classList.add('show');clearTimeout(ht);ht=setTimeout(()=>b.classList.remove('show'),1600)};addEventListener('scroll',show,{passive:true});addEventListener('touchmove',show,{passive:true});
+ document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#bnav'))clearTimeout(ht)},true);}
 function renderRead(){
  fillC();sel.clear();
  const part=pos.b<39?'he':'gr';if(mode!=='ko'&&OL[part]!==2){loadOrig(part).then(()=>{if((location.hash||'#read')==='#read')renderRead()})}
@@ -388,7 +422,7 @@ function renderRead(){
  if(TTS.on&&TTS.k!==pos.b+'.'+pos.c&&!TTS.auto)ttsStop();
  $('#main').innerHTML=`<aside><h3>구약</h3><div class="books">${books(0,39)}</div><h3>신약</h3><div class="books">${books(39,66)}</div></aside>
  <section>
-  ${dailyHtml()}<div class="mode" role="group" aria-label="보기">${[['ko','한글'],['par','한글 + 원어'],['or','원어만']].map(([m,l])=>`<button data-m="${m}" class="${mode===m?'on':''}">${l}</button>`).join('')}${toolsHtml()}</div>
+  ${dailyHtml()}${odbHtml()}<div class="mode" role="group" aria-label="보기">${[['ko','한글'],['par','한글 + 원어'],['or','원어만']].map(([m,l])=>`<button data-m="${m}" class="${mode===m?'on':''}">${l}</button>`).join('')}${toolsHtml()}</div>
   <div class="chead"><h2 id="pkOpen2" style="cursor:pointer" title="목차 열기">${esc(B[pos.b].n)} ${pos.c+1}장 ▾</h2>${hasO?`<span class="orig-tag">${lang==='he'?'히브리어':'헬라어'} 원문 있음</span>`:''}<span>${ch.length}절</span></div>
   ${mode!=='ko'&&!hasO?`<p class="muted">${OL[part]===2?'이 장은 원문이 없어요.':'원문을 불러오는 중이에요… (처음 한 번만 몇 초 걸려요)'}</p>`:''}
   ${mode!=='ko'&&hasO?`<p class="muted">원어 단어를 누르면 원형·형태·뜻이 나와요. 절 끝의 ‘원문 분석’을 누르면 AI가 단어 풀이, 직역, 개역개정 비교를 해 줘요.</p><p class="muted" id="litBar"></p>`:''}
@@ -397,7 +431,7 @@ function renderRead(){
   <div class="pager"><button class="btn" id="prev">← 이전 장</button><button class="btn readbtn${isRd(pos.b,pos.c)?' on':''}" id="rdThis">${isRd(pos.b,pos.c)?'✓ 읽음':'이 장 읽음'}</button><button class="btn" id="next">다음 장 →</button></div>
  </section>`;
  store.set('bible.pos',pos);hl();
- rvWatch();
+ rvWatch();odbMount();
  const LK=pos.b+'.'+pos.c;if(litKey&&litKey!==LK){litAb?.abort();litKey=''}
  if(mode!=='ko'&&hasO){const o=litGet(pos.b,pos.c)||{},tot=Object.keys(og.v).filter(n=>plainO(og.v[n]).trim()).length,got=Object.keys(o).length;
   if(litKey===LK)litMsg('한국어 직역을 받는 중이에요…');else if(got>=tot)litMsg('한국어 직역이 들어 있어요.','직역 다시 받기');else if(!litTried[LK]){litTried[LK]=1;litRun(pos.b,pos.c)}else litMsg('한국어 직역이 아직 없어요.','직역 받기')}
@@ -718,9 +752,9 @@ function renderSaved(){
 }
 
 function route(){if(!B.length)return;document.body.classList.toggle('pen',!!pen);const h=location.hash.slice(1)||'read';
- for(const t of ['read','qt','tongdok','search','saved','sermon','admin'])$('#t-'+t).classList.toggle('on',t===h);
+ for(const t of ['read','qt','tongdok','search','saved','sermon','hymn','admin'])$('#t-'+t).classList.toggle('on',t===h);
  $('#lex').classList.remove('show');
- if(h==='tongdok')renderTD();else if(h==='qt')renderQT();else if(h==='search')renderSearch();else if(h==='saved')renderSaved();else if(h==='sermon')renderSermon();else if(h==='admin')renderAdmin();else renderRead()}
+ if(h==='hymn')renderHymn();else if(h==='tongdok')renderTD();else if(h==='qt')renderQT();else if(h==='search')renderSearch();else if(h==='saved')renderSaved();else if(h==='sermon')renderSermon();else if(h==='admin')renderAdmin();else renderRead()}
 
 let pend=0;
 function goTo(b,c,v){pos={b,c};pend=v||0;if((location.hash||'#read')==='#read')route();else location.hash='read'}
@@ -751,6 +785,8 @@ document.addEventListener('click',async e=>{const t=e.target;
  const cc=t.closest('[data-cc]');if(cc){$('#lex').classList.remove('show');concord(cc.dataset.cc);return}
  if(t.closest('#sheet [data-go]'))$('#sheet').classList.remove('show');
  if(t.id==='syncOn'){syncOn();return}if(t.id==='syncGo'){syncNow(true);return}if(t.id==='syncOff'){localStorage.removeItem('bible.sync.id');renderSaved();toast('이 기기의 연결을 끊었어요');return}
+ if(t.id==='odbMore'){odbOpen=!odbOpen;odbMount();return}
+ const hn=t.closest('[data-hyn],[data-hyg]');if(hn){hyN=+(hn.dataset.hyn||hn.dataset.hyg);renderHymn();scrollTo(0,0);return}if(t.id==='hyBack'){hyN=0;renderHymn();return}
  const sy=t.closest('[data-say]');if(sy){sayW(sy.dataset.say,sy.dataset.sst);return}
  const oa=t.closest('[data-oa]');if(oa){const [b,c,v]=oa.dataset.oa.split('.').map(Number);$('#lex').classList.remove('show');origAnalyze(b,c,v);return}
  const w=t.closest('.w');if(w&&w.dataset.st!==undefined){document.querySelectorAll('.w.on').forEach(x=>x.classList.remove('on'));w.classList.add('on');lexShow(w);return}
@@ -813,6 +849,6 @@ document.addEventListener('touchstart',e=>{if(!isR()||e.touches.length!==1||wind
 document.addEventListener('touchend',e=>{if(!ok)return;ok=false;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Date.now()-st>800)return;if(Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*0.6)return;if(String(getSelection()).length)return;window.__mv&&window.__mv(dx<0?1:-1)},{passive:true});
 }</script>
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
-<div id="bnav" role="navigation" aria-label="아래 메뉴"><a href="#read" data-bn="read"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5A2.5 2.5 0 0 1 4 20.5z"/></svg>읽기</a><a href="#qt" data-bn="qt"><svg viewBox="0 0 24 24"><path d="M4 9h13v5a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3v3M12 3v3"/></svg>큐티</a><a href="#search" data-bn="search"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>말씀</a><a href="#tongdok" data-bn="tongdok"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>통독</a><a href="#sermon" data-bn="sermon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></svg>설교</a></div><script>{const f=()=>{const h=(location.hash||'#read').slice(1);document.querySelectorAll('#bnav a').forEach(a=>a.classList.toggle('on',a.dataset.bn===h))};addEventListener('hashchange',f);f()}</script>
+<div id="bnav" role="navigation" aria-label="아래 메뉴"><a href="#read" data-bn="read"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5A2.5 2.5 0 0 1 4 20.5z"/></svg>읽기</a><a href="#qt" data-bn="qt"><svg viewBox="0 0 24 24"><path d="M4 9h13v5a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3v3M12 3v3"/></svg>큐티</a><a href="#search" data-bn="search"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>말씀</a><a href="#tongdok" data-bn="tongdok"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>통독</a><a href="#hymn" data-bn="hymn"><svg viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>찬송</a><a href="#sermon" data-bn="sermon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></svg>설교</a></div><script>{const f=()=>{const h=(location.hash||'#read').slice(1);document.querySelectorAll('#bnav a').forEach(a=>a.classList.toggle('on',a.dataset.bn===h))};addEventListener('hashchange',f);f()}</script>
 </body>
 </html>
