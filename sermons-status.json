@@ -1,0 +1,16 @@
+{
+ "ok": true,
+ "at": "2026-12-16T06:34:36.709Z",
+ "log": [
+  "채널 페이지 200 (2453538자)",
+  "채널 ID: UCpkV5LCfQZF_y51SY22ipTw",
+  "RSS 응답 503 (1579자) channel_id=UCpkV5LCfQZF_y51SY22ipTw",
+  "RSS 응답 503 (1579자) playlist_id=UUpkV5LCfQZF_y51SY22ipTw",
+  "RSS에서 영상 0개",
+  "  videos: 누적 30개",
+  "  streams: 누적 60개",
+  "영상 60개 확인",
+  "GEMINI_API_KEY가 없어서 요약은 건너뛰어요 (목록만 업데이트).",
+  "sermons.json 저장"
+ ]
+}
