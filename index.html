@@ -347,7 +347,14 @@ function keyAI(){const k=keyGet();if(!k)return null;
  call.gem=true;return call}
 let AI=null,AIp=null;function aiLoad(){if(AI)return Promise.resolve(AI);if(!AIp){try{AIp=Promise.resolve(window.claude?.use?.('sample')).then(x=>{AI=x||keyAI();if(!AI)AIp=null;return AI}).catch(()=>{AIp=null;AI=keyAI();return AI})}catch(e){AIp=null;AI=keyAI();return Promise.resolve(AI)}}return AIp}
 const ADMIN_H='3b37ef6a1be31e06efd2f3cfa7e70d2b25d95efec97e5b71503a95e249d13250';
-async function sha(t){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('')}
+function sha256js(t){const K=[],H=[];let n=2,c=0;const ip=x=>{for(let i=2;i*i<=x;i++)if(x%i===0)return false;return true};const fr=x=>(x-Math.floor(x))*4294967296|0;while(c<64){if(ip(n)){if(c<8)H[c]=fr(Math.pow(n,1/2));K[c]=fr(Math.pow(n,1/3));c++}n++}
+ const m=[...new TextEncoder().encode(t)],l=m.length*8;m.push(0x80);while(m.length%64!==56)m.push(0);for(let i=7;i>=0;i--)m.push(i>3?0:(l>>>(i*8))&255);
+ const r=(x,y)=>(x>>>y)|(x<<(32-y));for(let o=0;o<m.length;o+=64){const w=[];for(let i=0;i<16;i++)w[i]=(m[o+i*4]<<24)|(m[o+i*4+1]<<16)|(m[o+i*4+2]<<8)|m[o+i*4+3];
+  for(let i=16;i<64;i++){const s0=r(w[i-15],7)^r(w[i-15],18)^(w[i-15]>>>3),s1=r(w[i-2],17)^r(w[i-2],19)^(w[i-2]>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)|0}
+  let [a,b,cc,d,e,f,g,h]=H;for(let i=0;i<64;i++){const t1=(h+(r(e,6)^r(e,11)^r(e,25))+((e&f)^(~e&g))+K[i]+w[i])|0,t2=((r(a,2)^r(a,13)^r(a,22))+((a&b)^(a&cc)^(b&cc)))|0;h=g;g=f;f=e;e=(d+t1)|0;d=cc;cc=b;b=a;a=(t1+t2)|0}
+  H[0]=(H[0]+a)|0;H[1]=(H[1]+b)|0;H[2]=(H[2]+cc)|0;H[3]=(H[3]+d)|0;H[4]=(H[4]+e)|0;H[5]=(H[5]+f)|0;H[6]=(H[6]+g)|0;H[7]=(H[7]+h)|0}
+ return H.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('')}
+async function sha(t){try{if(window.crypto?.subtle){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('')}}catch(e){}return sha256js(t)}
 function admOk(){try{return sessionStorage.getItem('bible.admin')==='1'}catch(e){return false}}
 function aiState(){const k=keyGet();return window.claude?'지금은 Claude 안에서 열려 있어서 키 없이도 AI가 돼요.':k?'저장된 키가 있어요 (…'+k.slice(-4)+'). 이 브라우저에서 AI 기능이 켜져 있어요.':'저장된 키가 없어요. 이 브라우저에서는 AI 기능이 꺼져 있어요.'}
 function renderAdmin(){const H=`<h2 style="font:700 32px/1.1 'Gowun Batang',serif;color:var(--wine2);margin:0 0 8px">관리자</h2>`;
