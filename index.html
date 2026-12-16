@@ -20,7 +20,9 @@ header{background:var(--wine);color:#fff}
 h1{font:700 clamp(30px,5vw,44px)/1.05 "Gowun Batang",serif;margin:0}
 .sub{opacity:.8;font-size:14px;margin:6px 0 0}
 nav{max-width:1240px;margin:auto;padding:14px 16px 0;display:flex;gap:4px}
-nav a{color:#fff;text-decoration:none;padding:10px 16px;border-radius:10px 10px 0 0;font-weight:600;opacity:.8;min-height:44px}
+nav{flex-wrap:wrap}@media(max-width:700px){nav a{padding:10px 12px}}
+nav a.adm{margin-left:auto;font-weight:500;opacity:.6}
+nav a{white-space:nowrap;flex-shrink:0;color:#fff;text-decoration:none;padding:10px 16px;border-radius:10px 10px 0 0;font-weight:600;opacity:.8;min-height:44px}
 nav a.on{background:var(--bg);color:var(--wine2);opacity:1}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .bar select,.bar input{min-height:44px;font-size:16px;border-radius:10px;border:0;padding:0 12px;background:#fff;color:#1b1a1f}
@@ -52,6 +54,11 @@ aside h3{font-size:13px;color:var(--mute);margin:16px 0 6px;font-weight:600}
 .o[lang=grc]{font-family:"Noto Serif",serif}
 .w{border-radius:5px;padding:0 2px;cursor:help}
 .w:hover,.w.on{background:var(--teal);color:#fff}
+.lit{display:block;margin:-2px 0 8px;padding:6px 10px;border-left:3px solid var(--teal);background:rgba(0,128,128,.06);font:15px/1.7 'Noto Sans KR',sans-serif;color:#333}
+.lit[hidden]{display:none}
+.oa{font:600 12px 'Noto Sans KR',sans-serif;border:1px solid var(--teal);color:var(--teal);background:transparent;border-radius:8px;padding:2px 8px;margin:0 6px;vertical-align:middle;cursor:pointer;direction:ltr}
+.oa:hover{background:var(--teal);color:#fff}
+#shQ{white-space:pre-wrap}
 .sheet{position:fixed;inset:auto 0 0 0;margin:auto;max-width:760px;max-height:78vh;overflow:auto;background:var(--bg);border-top:4px solid var(--wine);border-radius:18px 18px 0 0;padding:20px 22px 28px;box-shadow:0 -12px 40px rgba(0,0,0,.3);display:none;z-index:6}.sheet.show{display:block}.sheet h3{margin:0 44px 6px 0;font:700 24px/1.25 'Gowun Batang',serif;color:var(--wine2)}.sheet .q{font:17px/1.7 'Gowun Batang',serif;background:var(--soft);border-radius:10px;padding:10px 14px;margin:8px 0 14px}.sheet .body{white-space:pre-wrap;font-size:16px;line-height:1.75}.sheet .x{position:absolute;top:10px;right:12px;border:0;background:none;font-size:26px;width:44px;height:44px}
 .ex{border:0;background:none;color:var(--teal);font-weight:600;font-size:14px;padding:6px 0;min-height:32px;margin-left:8px}
 .ask{background:var(--soft);border-radius:16px;padding:16px 18px;margin-bottom:18px}.ask textarea{min-height:72px}
@@ -120,7 +127,7 @@ footer{max-width:1240px;margin:auto;padding:0 16px 32px;color:var(--mute);font-s
    <button class="btn" type="submit">찾기</button>
   </form>
  </div>
- <nav><a href="#read" id="t-read">읽기</a><a href="#qt" id="t-qt">큐티</a><a href="#tongdok" id="t-tongdok">통독</a><a href="#search" id="t-search">마음 말씀</a><a href="#sermon" id="t-sermon">설교 요약</a><a href="#saved" id="t-saved">메모 · 저장</a></nav>
+ <nav><a href="#read" id="t-read">읽기</a><a href="#qt" id="t-qt">큐티</a><a href="#tongdok" id="t-tongdok">통독</a><a href="#search" id="t-search">마음 말씀</a><a href="#sermon" id="t-sermon">설교 요약</a><a href="#saved" id="t-saved">메모 · 저장</a><a href="#admin" id="t-admin" class="adm" title="관리자" aria-label="관리자">⚙ 관리</a></nav>
 </header>
 <main id="main">
  <div class="wide"><p>성경 본문을 불러오는 중이에요… <span id="pct"></span></p><div class="load"><i id="bar"></i></div></div>
@@ -131,7 +138,7 @@ footer{max-width:1240px;margin:auto;padding:0 16px 32px;color:var(--mute);font-s
 <div class="pkin"><input id="pkQ" type="search" placeholder="책 이름, 약어, 초성 (예: ㅇㄹㅁㅇ 4 3, 렘4:3)" autocomplete="off"><button class="btn pri" id="pkGo">이동</button></div>
 <div class="pkcols"><div id="pkB"></div><div id="pkC"></div><div id="pkV"></div></div></div>
 <div class="sheet" id="sheet" role="dialog" aria-live="polite"><button class="x" id="shX" aria-label="닫기">×</button><h3 id="shT"></h3><div class="q" id="shQ"></div><div class="body" id="shB"></div></div>
-<footer><a href="#admin" style="color:inherit;float:right">관리자</a>본문: 성경전서 개역개정판 © 재단법인 대한성서공회. 개인 학습용으로 사용하며, 공개 배포하려면 대한성서공회의 허락이 필요합니다. 원어 샘플: 히브리어 WLC, 헬라어 Westcott-Hort 1881 (퍼블릭 도메인).</footer>
+<footer><a href="#admin" style="color:inherit;float:right">관리자</a>본문: 성경전서 개역개정판 © 재단법인 대한성서공회. 개인 학습용으로 사용하며, 공개 배포하려면 대한성서공회의 허락이 필요합니다. 원어: 히브리어 WLC 형태 분석 (Open Scriptures Hebrew Bible, CC BY 4.0), 헬라어 Nestle 1904 (퍼블릭 도메인), 스트롱 사전 (Open Scriptures, CC BY-SA).</footer>
 <script>
 {
 const AB='창 출 레 민 신 수 삿 룻 삼상 삼하 왕상 왕하 대상 대하 스 느 에 욥 시 잠 전 아 사 렘 애 겔 단 호 욜 암 옵 욘 미 나 합 습 학 슥 말 마 막 눅 요 행 롬 고전 고후 갈 엡 빌 골 살전 살후 딤전 딤후 딛 몬 히 약 벧전 벧후 요일 요이 요삼 유 계'.split(' ');
@@ -165,29 +172,108 @@ async function load(){
 
 function fillC(){$('#selB').value=pos.b;$('#selC').innerHTML=B[pos.b].c.map((_,i)=>`<option value="${i}">${i+1}장</option>`).join('');$('#selC').value=pos.c}
 
-function words(t,lang){return t.split(/(\s+)/).map(p=>/\s/.test(p)||!p?p:`<span class="w" data-w="${esc(p)}">${esc(p)}</span>`).join('')}
+function words(t,lang){return t.split(/(\s+)/).map(p=>{if(/\s/.test(p)||!p)return p;const f=p.split('|');if(f.length===3){const pre=/[֐-׿]/.test(f[0])?'H':'G';return `<span class="w" data-w="${esc(f[0])}" data-st="${f[1]?pre+f[1]:''}" data-mo="${esc(f[2])}">${esc(f[0])}</span>`}return `<span class="w" data-w="${esc(p)}">${esc(p)}</span>`}).join('')}
+const plainO=t=>String(t).split(' ').map(w=>w.split('|')[0]).join(' ');
+const OL={he:0,gr:0},OP={};let LEXS=null,LEXP=null;
+function loadOrig(part){if(OL[part]===2)return Promise.resolve();if(!OP[part]){OL[part]=1;OP[part]=fetch(part+'.json').then(r=>r.json()).then(d=>{for(const [k,v] of Object.entries(d))O.text[k]={lang:part==='he'?'he':'grc',v};OL[part]=2}).catch(e=>{OL[part]=0;OP[part]=null;toast('원문을 불러오지 못했어요')})}return OP[part]}
+function loadLex(){if(LEXS)return Promise.resolve(LEXS);if(!LEXP)LEXP=fetch('lex.json').then(r=>r.json()).then(d=>LEXS=d).catch(()=>{LEXP=null;return null});return LEXP}
+const HSTEM={q:'칼(Qal)',N:'니팔(Niphal)',p:'피엘(Piel)',P:'푸알(Pual)',h:'히필(Hiphil)',H:'호팔(Hophal)',t:'히트파엘(Hithpael)',o:'폴렐(Polel)',O:'폴랄(Polal)',r:'히트폴렐(Hithpolel)',m:'포엘(Poel)',M:'포알(Poal)',k:'팔렐(Palel)',K:'풀랄(Pulal)',Q:'칼 수동(Qal passive)',l:'필펠(Pilpel)',L:'폴팔(Polpal)',f:'히트팔펠(Hithpalpel)',D:'니트파엘(Nithpael)',j:'페알랄(Pealal)',i:'필렐(Pilel)',u:'호트파알(Hothpaal)',c:'티필(Tiphil)',v:'히쉬타펠(Hishtaphel)',w:'니트팔렐(Nithpalel)',y:'니트포엘(Nithpoel)',z:'히트포엘(Hithpoel)'};
+const ASTEM={q:'프알(Peal)',Q:'프일(Peil)',u:'히트프엘(Hithpeel)',p:'파엘(Pael)',P:'히트파알(Hithpaal)',M:'히트파알(Hithpaal)',a:'아펠(Aphel)',h:'하펠(Haphel)',s:'샤펠(Shaphel)',e:'호팔(Hophal)',H:'호팔(Hophal)',i:'이트프엘(Ithpeel)',t:'히트팔랄(Hithpolel)',v:'이쉬타팔(Ishtaphel)',w:'히트파알(Hithpaal)',o:'이트파알(Ithpaal)',z:'히트프엘(Hithpeel)',f:'샤펠(Shaphel)',b:'히펠(Hiphil)',c:'이트파알(Ithpaal)',m:'히쉬타펠(Hishtaphel)',n:'이트프알(Ithpeal)',k:'히트프엘(Hithpeel)',l:'히쉬타펠(Hishtaphel)'};
+const HTYPE={p:'완료',q:'연속 완료(바브+완료)',i:'미완료',w:'연속 미완료(바브+미완료)',h:'청유형',j:'지시형',v:'명령형',r:'능동 분사',s:'수동 분사',a:'부정사 절대형',c:'부정사 연계형'};
+const GEN={m:'남성',f:'여성',b:'공성',c:'통성',n:'중성'},NUM={s:'단수',p:'복수',d:'쌍수'},STA={a:'절대형',c:'연계형',d:'한정형'};
+function hSeg(x,aram){const t=x[0],r=x.slice(1);const pgn=(z)=>[z[0]&&/[123]/.test(z[0])?z[0]+'인칭':'',GEN[z[1]]||'',NUM[z[2]]||''].filter(Boolean).join(' ');
+ switch(t){case 'N':return ['명사'+({p:'(고유명사)',g:'(족속 이름)'}[r[0]]||''),GEN[r[1]],NUM[r[2]],STA[r[3]]].filter(Boolean).join(' ');
+ case 'A':return [{a:'형용사',c:'기수',g:'족속 형용사',o:'서수'}[r[0]]||'형용사',GEN[r[1]],NUM[r[2]],STA[r[3]]].filter(Boolean).join(' ');
+ case 'V':{const st=(aram?ASTEM:HSTEM)[r[0]]||r[0],ty=HTYPE[r[1]]||'';const rest=r.slice(2);let d='';if(/[rs]/.test(r[1]))d=[GEN[rest[0]],NUM[rest[1]],STA[rest[2]]].filter(Boolean).join(' ');else if(/[ac]/.test(r[1]))d='';else d=pgn(rest);return ['동사',st,ty,d].filter(Boolean).join(' ')}
+ case 'R':return r[0]==='d'?'전치사(+관사)':'전치사';case 'C':return '접속사';case 'D':return '부사';
+ case 'T':return ({a:'긍정어',d:'정관사',e:'권유 불변화사',i:'의문사',j:'감탄사',m:'지시 불변화사',n:'부정어',o:'목적격 표지(에트)',r:'관계사'}[r[0]]||'불변화사');
+ case 'P':return [{d:'지시대명사',f:'부정대명사',i:'의문대명사',p:'인칭대명사',r:'관계대명사'}[r[0]]||'대명사',pgn(r.slice(1))].filter(Boolean).join(' ');
+ case 'S':return r[0]==='p'?'대명사 접미어('+pgn(r.slice(1))+')':({d:'방향의 헤',h:'첨가 헤',n:'첨가 눈'}[r[0]]||'접미어');default:return x}}
+function hMorph(m){if(!m)return '';const aram=m[0]==='A';return (aram?'[아람어] ':'')+m.slice(1).split('/').map(x=>hSeg(x,aram)).join(' + ')}
+const GCASE={N:'주격',G:'속격',D:'여격',A:'대격',V:'호격'},GNUM={S:'단수',P:'복수'},GGEN={M:'남성',F:'여성',N:'중성'};
+const GT={P:'현재',I:'미완료',F:'미래',A:'부정과거',R:'완료',L:'과거완료',X:'?'},GV={A:'능동',M:'중간',P:'수동',D:'중간태 이태동사',O:'수동태 이태동사',N:'중간/수동 이태동사',E:'중간/수동',Q:'비인칭 능동',X:''},GM={I:'직설법',S:'가정법',O:'희구법',M:'명령법',N:'부정사',P:'분사',R:'명령적 분사'};
+function cng(x){return [GCASE[x[0]],GNUM[x[1]],GGEN[x[2]]].filter(Boolean).join(' ')}
+function gMorph(m){if(!m)return '';const p=m.split('-');const h=p[0];
+ if(h==='V'){let tvm=p[1]||'';const two=tvm[0]==='2';if(two)tvm=tvm.slice(1);const t=GT[tvm[0]],v=GV[tvm[1]],md=GM[tvm[2]];let rest='';if(p[2]){rest=/^[123]/.test(p[2])?p[2][0]+'인칭 '+(GNUM[p[2][1]]||''):cng(p[2])}return ['동사',(two?'제2 ':'')+(t||''),v,md,rest].filter(Boolean).join(' ')}
+ const POS={N:'명사',A:'형용사',T:'관사',P:'인칭대명사',R:'관계대명사',D:'지시대명사',C:'상호대명사',F:'재귀대명사',I:'의문대명사',X:'부정대명사',Q:'상관대명사',K:'상관대명사',S:'소유대명사',ADV:'부사',CONJ:'접속사',PREP:'전치사',PRT:'불변화사',INJ:'감탄사',HEB:'히브리어 음역',ARAM:'아람어 음역',COND:'조건 접속사'};
+ let d=POS[h]||h;const rest=p.slice(1).join('-');if(h==='PRT'&&rest==='N')return '부정 불변화사';if(rest){const cc=rest.replace(/^[123]/,'');d+=' '+(/^[123]/.test(rest)?rest[0]+'인칭 ':'')+cng(cc.replace(/-.*/,''))}return d.trim()}
+function morphKo(m,s){return s&&s[0]==='H'?hMorph(m):gMorph(m)}
+async function lexShow(w){const L=await loadLex();const s=w.dataset.st,e=L?.[s];const v=w.closest('.v')?.dataset.v;
+ $('#lex').innerHTML=`<button class="x" aria-label="닫기">×</button><b>${esc(w.dataset.w)}</b>`+(e?` <span class="tr">${esc(e[1])}</span><p style="margin:6px 0 2px">원형: <b>${esc(e[0])}</b> · ${esc(morphKo(w.dataset.mo,s))}</p><p style="margin:6px 0 2px">뜻: ${esc(e[2])}</p><p class="muted" style="margin:2px 0">흠정역(KJV) 번역: ${esc(e[3])}</p>`:`<p>${esc(morphKo(w.dataset.mo,s))}</p>`)+`<span class="st">스트롱 번호 ${esc(s||'-')}</span>`+(v?` <button class="btn" data-oa="${pos.b}.${pos.c}.${v}" style="margin-top:8px">이 절 원문 분석 (AI)</button>`:'');
+ $('#lex').classList.add('show')}
+async function origAnalyze(b,c,v){const og=O.text[b+'.'+c],raw=og?.v[v];if(!raw)return;const ko=B[b].c[c][v-1],label=B[b].n+' '+(c+1)+':'+v;
+ const sh=$('#sheet');$('#shT').textContent=label+' 원문 분석';$('#shQ').textContent=plainO(raw)+'\n'+ko;$('#shB').textContent='원문을 분석하는 중이에요… (20~40초)';sh.classList.add('show');
+ const L=await loadLex();await aiLoad();if(!AI){$('#shB').textContent=NOAI;return}
+ shAbort?.abort();shAbort=new AbortController();const he=og.lang==='he';
+ const rows=raw.split(' ').map((w,i)=>{const [t,s0,m]=w.split('|');const s=s0?(he?'H':'G')+s0:'';const e=L?.[s];return `${i+1}. ${t} | 원형 ${e?e[0]:'?'} (${e?e[1]:''}) | ${s||'-'} | ${morphKo(m,s||(he?'H':'G'))} | 사전: ${e?e[2]:''}`}).join('\n');
+ const prompt=`당신은 ${he?'히브리어':'헬라어'} 성경 원문을 가르치는 신학교 교수입니다. 신학생에게 아래 절을 원문으로 자세히 풀어 주세요.
+본문: ${label}
+${he?'히브리어(WLC)':'헬라어(Nestle 1904)'} 원문: ${plainO(raw)}
+개역개정: ${ko}
+단어 자료(순서 | 원형 | 스트롱 번호 | 형태 분석 | 스트롱 사전 뜻):
+${rows}
 
+규칙: 마크다운 기호(#, *, **) 없이 평문 한국어로 쓰세요. 위 형태 분석과 사전 자료를 근거로 하고, 확실하지 않은 것은 단정하지 마세요.
+아래 소제목 순서대로 쓰세요.
+[단어별 풀이] 원문 순서대로 단어마다 한 줄씩: 원어 (음역) - 원형 - 형태(품사, 시제·태·법 또는 줄기·인칭·성·수) - 뜻을 자세히(기본 의미, 이 절에서의 의미, 성경의 다른 중요한 용례나 신학적 의미가 있으면 덧붙이기)
+[직역] 원문 어순과 문법을 최대한 살린 한국어 직역
+[다듬은 직역] 뜻이 잘 통하게 다듬은 직역
+[개역개정과 비교] 개역개정 번역과 원문의 차이(생략·추가·어순·시제·단어 선택)와 그렇게 번역한 이유
+[해석 포인트] 원문으로 볼 때 새롭게 보이는 점 2~3가지`;
+ try{await AI(prompt,{signal:shAbort.signal,modelTier:'default',onText:({text})=>{$('#shB').textContent=text}})}
+ catch(e){if(e?.name==='AbortError')return;$('#shB').textContent=e?.code==='rate_limited'?'요청이 많아요. 잠시 뒤에 다시 눌러 주세요.':'분석을 받지 못했어요. 다시 눌러 주세요.'}}
+
+
+function litGet(b,c){try{return JSON.parse(localStorage.getItem('bible.lit.'+b+'.'+c)||'null')}catch(e){return null}}
+function litSet(b,c,o){try{localStorage.setItem('bible.lit.'+b+'.'+c,JSON.stringify(o))}catch(e){toast('저장 공간이 부족해요')}}
+let litAb=null,litKey='',litTried={};
+function litMsg(t,btn){const e=$('#litBar');if(e)e.innerHTML=t+(btn?` <button class="oa" id="litGo">${btn}</button>`:'')}
+async function litRun(b,c,force){const K=b+'.'+c;if(litKey===K&&litAb&&!force)return;litAb?.abort();litAb=new AbortController();litKey=K;const sig=litAb.signal;
+ const og=O.text[K];if(!og)return;const he=og.lang==='he';const have=force?{}:(litGet(b,c)||{});
+ await aiLoad();if(sig.aborted)return;if(!AI){litMsg(NOAI);litKey='';return}
+ const nums=Object.keys(og.v).map(Number).filter(n=>!have[n]&&plainO(og.v[n]).trim()).sort((a,b)=>a-b);
+ if(!nums.length){litMsg('한국어 직역이 다 들어 있어요.','직역 다시 받기');litKey='';return}
+ const res=Object.assign({},have);const show=(n,t)=>{if(litKey!==K||pos.b!==b||pos.c!==c)return;const d=document.querySelector(`.lit[data-lit="${n}"]`);if(d){d.textContent='직역: '+t;d.hidden=false}};
+ for(let i=0;i<nums.length;i+=30){const part=nums.slice(i,i+30);
+  litMsg(`한국어 직역을 받는 중이에요… (${i}/${nums.length}절)`);
+  const src=part.map(n=>n+' | '+plainO(og.v[n])).join('\n');
+  const prompt=`당신은 ${he?'히브리어':'헬라어'} 성경 원문 전문가입니다. 아래 ${B[b].n} ${c+1}장 ${he?'히브리어(WLC)':'헬라어(Nestle 1904)'} 원문을 절마다 한국어로 직역하세요.
+규칙:
+- 원문의 어순과 문법(시제, 태, 수, 접속사 '그리고/와우' 등)을 최대한 살린 직역으로, 다른 한국어 번역(개역개정 등)을 베끼지 마세요.
+- 고유명사는 개역개정 표기(예: 여호와, 예수, 아브라함)를 쓰세요. 원문에 없는데 뜻을 위해 넣은 말은 [ ]로 표시하세요.
+- 한 절에 한 줄, 형식은 정확히 "절번호|직역". 다른 설명, 제목, 마크다운은 쓰지 마세요.
+원문:
+${src}`;
+  let seen=new Set();const parse=t=>{for(const line of t.split('\n')){const m=line.match(/^\s*(\d+)\s*[|｜:.]\s*(.+?)\s*$/);if(m&&part.includes(+m[1])){res[m[1]]=m[2].replace(/^직역\s*[:：]\s*/,'');show(m[1],res[m[1]])}}};
+  try{await AI(prompt,{signal:sig,modelTier:'default',onText:({text})=>{const lines=text.split('\n');lines.pop();parse(lines.join('\n'))}}).then(r=>{if(r?.text)parse(r.text)})}
+  catch(e){if(e?.name==='AbortError')return;litSet(b,c,res);litKey='';litMsg(e?.code==='rate_limited'?'요청이 많아 잠시 멈췄어요.':'직역을 다 받지 못했어요.','이어서 받기');return}
+  litSet(b,c,res);if(sig.aborted)return}
+ litKey='';const miss=nums.filter(n=>!res[n]).length;litMsg(miss?`직역을 받았어요. ${miss}절은 빠졌어요.`:'한국어 직역을 다 받았어요. 다음에는 바로 보여요.',miss?'빠진 절 받기':'직역 다시 받기')}
 function renderRead(){
  fillC();sel.clear();
- const ch=B[pos.b].c[pos.c],og=O.text[pos.b+'.'+pos.c],hasO=!!og;
- const lang=og?.lang==='he'?'he':'grc';
+ const part=pos.b<39?'he':'gr';if(mode!=='ko'&&OL[part]!==2){loadOrig(part).then(()=>{if((location.hash||'#read')==='#read')renderRead()})}
+ const ch=B[pos.b].c[pos.c],og=OL[part]===2?O.text[pos.b+'.'+pos.c]:null,hasO=!!og;
+ const lang=og?.lang==='he'?'he':'grc';const LT=hasO&&mode!=='ko'?litGet(pos.b,pos.c):null;
  const books=(a,z)=>B.slice(a,z).map((b,i)=>`<button data-b="${i+a}" class="${i+a===pos.b?'on':''}">${AB[i+a]}</button>`).join('');
  const vs=ch.map((t,i)=>{const n=i+1,k=key(pos.b,pos.c,n),o=og?.v[n];
-  const ko=mode!=='or'?kwords(pos.b,pos.c,n,t):'';const or=mode!=='ko'&&o?`<span class="o" lang="${lang}">${words(o)}</span>`:'';
+  const ko=mode!=='or'?kwords(pos.b,pos.c,n,t):'';const or=mode!=='ko'&&o?`<span class="o" lang="${lang}">${words(o)}<button class="oa" data-oa="${pos.b}.${pos.c}.${n}" title="단어 뜻·직역·개역개정 비교">원문 분석</button></span><div class="lit" data-lit="${n}"${LT?.[n]?'':' hidden'}>직역: ${esc(LT?.[n]||'')}</div>`:'';
   if(mode==='or'&&!o)return '';
   return `<div class="v${saved.some(s=>s.k===k)?' saved':''}" data-v="${n}"${hAttr(pos.b,pos.c,n)}><span class="n">${n}</span>${ko}${or}</div>${memoHtml(pos.b,pos.c,n)}`}).join('');
- const origList=Object.keys(O.text).map(k=>{const [b,c]=k.split('.').map(Number);return `<a href="#read" data-go="${b}.${c}">${esc(ref(b,c))}</a>`}).join(' · ');
+ 
  $('#main').innerHTML=`<aside><h3>구약</h3><div class="books">${books(0,39)}</div><h3>신약</h3><div class="books">${books(39,66)}</div></aside>
  <section>
   <div class="mode" role="group" aria-label="보기">${[['ko','한글'],['par','한글 + 원어'],['or','원어만']].map(([m,l])=>`<button data-m="${m}" class="${mode===m?'on':''}">${l}</button>`).join('')}</div>
   <div class="chead"><h2 id="pkOpen2" style="cursor:pointer" title="목차 열기">${esc(B[pos.b].n)} ${pos.c+1}장 ▾</h2>${hasO?`<span class="orig-tag">${lang==='he'?'히브리어':'헬라어'} 원문 있음</span>`:''}<span>${ch.length}절</span></div>
-  ${mode!=='ko'&&!hasO?`<p class="muted">이 장은 아직 원문이 없어요. 원문이 들어 있는 곳: ${origList}</p>`:''}
-  ${mode!=='ko'&&hasO?`<p class="muted">원어 단어를 누르면 뜻이 나와요.</p>`:''}
+  ${mode!=='ko'&&!hasO?`<p class="muted">${OL[part]===2?'이 장은 원문이 없어요.':'원문을 불러오는 중이에요… (처음 한 번만 몇 초 걸려요)'}</p>`:''}
+  ${mode!=='ko'&&hasO?`<p class="muted">원어 단어를 누르면 원형·형태·뜻이 나와요. 절 끝의 ‘원문 분석’을 누르면 AI가 단어 풀이, 직역, 개역개정 비교를 해 줘요.</p><p class="muted" id="litBar"></p>`:''}
   ${mode!=='or'?penBar():''}<div class="text">${vs}</div>
   <div class="acts" id="acts"><span id="selN"></span><span class="hcs" aria-label="형광펜"><button class="hc" data-hc="y" style="background:#ffe066" aria-label="노랑"></button><button class="hc" data-hc="g" style="background:#8ce99a" aria-label="초록"></button><button class="hc" data-hc="b" style="background:#74c0fc" aria-label="파랑"></button><button class="hc" data-hc="p" style="background:#faa2c1" aria-label="분홍"></button><button class="hc" data-hc="v" style="background:#b197fc" aria-label="보라"></button><button class="hc x" data-hc="" aria-label="형광펜 지우기">지우기</button></span><button class="btn" id="aMemo">메모</button><button class="btn" id="aSave">저장</button><button class="btn" id="aCopy">복사</button><button class="btn" id="aEx">해설</button><button class="btn" id="aClr">선택 해제</button></div>
   <div class="pager"><button class="btn" id="prev">← 이전 장</button><button class="btn readbtn${isRd(pos.b,pos.c)?' on':''}" id="rdThis">${isRd(pos.b,pos.c)?'✓ 읽음':'이 장 읽음'}</button><button class="btn" id="next">다음 장 →</button></div>
  </section>`;
  store.set('bible.pos',pos);hl();
+ const LK=pos.b+'.'+pos.c;if(litKey&&litKey!==LK){litAb?.abort();litKey=''}
+ if(mode!=='ko'&&hasO){const o=litGet(pos.b,pos.c)||{},tot=Object.keys(og.v).filter(n=>plainO(og.v[n]).trim()).length,got=Object.keys(o).length;
+  if(litKey===LK)litMsg('한국어 직역을 받는 중이에요…');else if(got>=tot)litMsg('한국어 직역이 들어 있어요.','직역 다시 받기');else if(!litTried[LK]){litTried[LK]=1;litRun(pos.b,pos.c)}else litMsg('한국어 직역이 아직 없어요.','직역 받기')}
 }
 
 function move(d){let {b,c}=pos;c+=d;if(c<0){b=(b+65)%66;c=B[b].c.length-1}else if(c>=B[b].c.length){b=(b+1)%66;c=0}pos={b,c};renderRead();scrollTo(0,0)}
@@ -279,7 +365,7 @@ async function admLogin(){const v=($('#admPw')?.value||'').trim();if(await sha(v
 function aiKeySave(){const v=$('#aiKey').value.trim();if(v.length<20||/\s/.test(v)){$('#aiState').textContent='Gemini 키 전체를 복사해서 붙여 넣어 주세요.';return}try{localStorage.setItem(AIKEY,v)}catch(e){}AI=null;AIp=null;gmi=0;$('#aiKey').value='';$('#aiState').textContent=aiState();toast('키를 저장했어요')}
 function aiKeyDel(){try{localStorage.removeItem(AIKEY)}catch(e){}AI=null;AIp=null;$('#aiState').textContent=aiState();toast('키를 지웠어요')}
 aiLoad();
-const NOAI='AI 기능이 아직 켜지지 않았어요. 사이트 주인이 맨 아래 ‘관리자’ 페이지에서 AI 키를 넣어야 해요. (Claude 앱 안에서 이 사이트를 열면 키 없이도 돼요.)';
+const NOAI='AI 기능이 아직 켜지지 않았어요. 사이트 주인이 메뉴 맨 오른쪽 ‘⚙ 관리’(또는 맨 아래 ‘관리자’)에서 AI 키를 넣어야 해요. (Claude 앱 안에서 이 사이트를 열면 키 없이도 돼요.)';
 let shAbort=null;
 async function explain(x){const sh=$('#sheet');$('#shT').textContent=x.label+' 해설';$('#shQ').textContent=x.t;$('#shB').textContent='해설을 쓰는 중이에요…';sh.classList.add('show');
  await aiLoad();if(!AI){$('#shB').textContent=NOAI;return}
@@ -394,7 +480,7 @@ function more(){const box=$('#resList');if(!box)return;const n=Math.min(RES.leng
 function renderSearch(){
  const q=lastQ.trim();RES=[];SHOWN=0;RE=null;ISO=false;const H=t=>`<h2 style="font:700 32px/1.1 'Gowun Batang',serif;color:var(--wine2);margin:0 0 12px">${t}</h2>`;
  if(q){const nq=norm(q);ISO=/[֐-׿Ͱ-Ͽἀ-῿]/.test(q);
-  if(ISO){for(const [k,o] of Object.entries(O.text)){const [b,c]=k.split('.').map(Number);for(const [v,t] of Object.entries(o.v))if(norm(t).includes(nq))RES.push([b,c,+v,t])}}
+  if(ISO){if(OL.he!==2||OL.gr!==2){Promise.all([loadOrig('he'),loadOrig('gr')]).then(()=>{if(location.hash==='#search')renderSearch()})}for(const [k,o] of Object.entries(O.text)){const [b,c]=k.split('.').map(Number);for(const [v,t] of Object.entries(o.v)){const pt=plainO(t);if(norm(pt).includes(nq))RES.push([b,c,+v,pt])}}}
   else{B.forEach((bk,b)=>bk.c.forEach((ch,c)=>ch.forEach((t,i)=>{if(t.includes(q))RES.push([b,c,i+1,t])})));RE=new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g')}
   $('#main').innerHTML=`<section class="wide">${H('‘'+esc(q)+'’ 검색 결과')}<p class="muted">‘${esc(q)}’이(가) 들어간 구절 모두 <b>${RES.length.toLocaleString()}절</b>${RES.length?'':' · 성경에 이 단어가 그대로 나오지 않아요. 마음 상태라면 <a href="#search" id="toTopics">마음 말씀</a>에서 찾아보세요.'}</p><div id="resList"></div><button class="btn" id="more" style="margin-top:14px">더 보기</button></section>`;
   more();return}
@@ -467,7 +553,7 @@ function renderSaved(){
 }
 
 function route(){if(!B.length)return;document.body.classList.toggle('pen',!!pen);const h=location.hash.slice(1)||'read';
- for(const t of ['read','qt','tongdok','search','saved','sermon'])$('#t-'+t).classList.toggle('on',t===h);
+ for(const t of ['read','qt','tongdok','search','saved','sermon','admin'])$('#t-'+t).classList.toggle('on',t===h);
  $('#lex').classList.remove('show');
  if(h==='tongdok')renderTD();else if(h==='qt')renderQT();else if(h==='search')renderSearch();else if(h==='saved')renderSaved();else if(h==='sermon')renderSermon();else if(h==='admin')renderAdmin();else renderRead()}
 
@@ -492,7 +578,10 @@ document.addEventListener('click',async e=>{const t=e.target;
  const g=t.closest('[data-go]');if(g){e.preventDefault();const [b,c,v]=g.dataset.go.split('.').map(Number);goTo(b,c,v);return}
  const bk=t.closest('[data-b]');if(bk){pos={b:+bk.dataset.b,c:0};renderRead();return}
  const m=t.closest('[data-m]');if(m){mode=m.dataset.m;store.set('bible.mode',mode);renderRead();return}
- const w=t.closest('.w');if(w){document.querySelectorAll('.w.on').forEach(x=>x.classList.remove('on'));w.classList.add('on');
+ if(t.id==='litGo'){const re=/다시/.test(t.textContent);litRun(pos.b,pos.c,re);return}
+ const oa=t.closest('[data-oa]');if(oa){const [b,c,v]=oa.dataset.oa.split('.').map(Number);$('#lex').classList.remove('show');origAnalyze(b,c,v);return}
+ const w=t.closest('.w');if(w&&w.dataset.st!==undefined){document.querySelectorAll('.w.on').forEach(x=>x.classList.remove('on'));w.classList.add('on');lexShow(w);return}
+ if(w){document.querySelectorAll('.w.on').forEach(x=>x.classList.remove('on'));w.classList.add('on');
   const L=LEX[norm(w.dataset.w)];$('#lex').innerHTML=`<button class="x" aria-label="닫기">×</button>`+(L?`<b>${esc(L.w)}</b><span class="tr">${esc(L.tr)}</span><p style="margin:8px 0 4px">${esc(L.m)}</p><span class="st">스트롱 번호 ${esc(L.s)}</span>`:`<b>${esc(w.dataset.w)}</b><p>이 단어는 아직 사전에 없어요.</p>`);
   $('#lex').classList.add('show');return}
  if(t.closest('.lex .x')){$('#lex').classList.remove('show');return}
