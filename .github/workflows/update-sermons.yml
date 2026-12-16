@@ -161,6 +161,11 @@ jobs:
           if (!vids.length) { console.log('영상 목록을 하나도 못 가져왔어요.'); saveStatus(false); process.exit(0); }
           console.log(`영상 ${vids.length}개 확인`);
           for (const v of vids) if (!byId.has(v.id)) byId.set(v.id, v); else { const o = byId.get(v.id); if (v.title) o.title = v.title; if (!o.published || (v.published && !v.rel)) o.published = v.published || o.published; }
+          const ONLY = new RegExp(process.env.SERMON_ONLY || '이동훈\\s*목사');
+          const titleDate = (t) => { const m = (t || '').match(/(\d{2})-(\d{1,2})-(\d{1,2})/); return m ? `20${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}T12:00:00+09:00` : ''; };
+          for (const v of byId.values()) { const d = titleDate(v.title); if (d) { v.published = d; delete v.rel; } }
+          for (const [id, v] of byId) if (!ONLY.test(v.title || '')) byId.delete(id);
+          console.log(`이동훈 목사 설교 ${byId.size}개`);
           const list = [...byId.values()].sort((a, b) => (b.published || '').localeCompare(a.published || '')).slice(0, KEEP);
 
           let done = 0;
