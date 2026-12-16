@@ -1,26 +1,17 @@
 {
  "ok": true,
- "at": "2026-12-16T12:50:33.595Z",
+ "at": "2026-12-16T18:42:44.093Z",
  "log": [
-  "채널 페이지 200 (2471777자)",
+  "채널 페이지 200 (2452727자)",
   "채널 ID: UCpkV5LCfQZF_y51SY22ipTw",
   "RSS 응답 200 (20790자) channel_id=UCpkV5LCfQZF_y51SY22ipTw",
   "RSS에서 영상 15개",
   "영상 15개 확인",
   "이동훈 목사 설교 17개",
-  "요약: 이동훈 목사 - 더 글로벌 처치 26-12-11 금요 성령축제 [Enlighten-각성의 능력!]",
-  "  gemini-3.8-flash → 503 This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
   "요약: 이동훈 목사 - 더 글로벌 처치  26-12-09 With us Worship설교 [전쟁 그 앞에선 우리!]",
-  "  gemini-3.8-flash → 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-",
-  "  gemini-3.5-flash-lite → 503 This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
-  "  gemini-flash-latest → 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-",
-  "  gemini-2.5-flash → 404 This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and ",
-  "  gemini-3.8-flash → 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-",
-  "  gemini-3.5-flash-lite → 503 This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
-  "  gemini-flash-latest → 503 This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
-  "  gemini-2.5-flash → 404 This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and ",
-  "  gemini-3.8-flash → 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-",
-  "  실패: Gemini 429",
+  "  gemini-3.8-flash → 503 This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+  "요약: 이동훈 목사 - 더 글로벌 처치  26-12-07 주일 11시 예배 [상상하는 것과 보는 것의 차이!]",
+  "  gemini-3.8-flash → 503 This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
   "sermons.json 저장"
  ]
 }
