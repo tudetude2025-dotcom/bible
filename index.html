@@ -340,7 +340,7 @@ ${src}`;
 let FS=store.get('bible.fs',18);function fsApply(){document.documentElement.style.setProperty('--fs',FS+'px')}fsApply();
 function thApply(){const t=store.get('bible.theme','');if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme}thApply();
 function isDark(){const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches}
-function toolsHtml(){return `<span class="tools"><button class="tb vbtn" id="verB" aria-label="역본 선택">${vName(VER.m)}${VER.p&&VER.p!==VER.m?' + '+vName(VER.p):''} ▾</button><button class="tb" id="fsD" aria-label="글자 작게">가−</button><button class="tb" id="fsU" aria-label="글자 크게">가+</button><button class="tb" id="thm" aria-label="밤/낮 모드">${isDark()?'☀️':'🌙'}</button><button class="tb${TTS.on?' on':''}" id="ttsB">${TTS.on?'■ 멈춤':'🔊 듣기'}</button></span>`}
+function toolsHtml(){return `<span class="tools"><button class="tb" id="fsD" aria-label="글자 작게">가−</button><button class="tb" id="fsU" aria-label="글자 크게">가+</button><button class="tb" id="thm" aria-label="밤/낮 모드">${isDark()?'☀️':'🌙'}</button><button class="tb${TTS.on?' on':''}" id="ttsB">${TTS.on?'■ 멈춤':'🔊 듣기'}</button></span>`}
 /* 낭독 */
 const TTS={on:false,k:'',v:0};
 function koVoice(){try{return speechSynthesis.getVoices().find(v=>/^ko/i.test(v.lang))}catch(e){return null}}
@@ -423,12 +423,14 @@ const VERS=[['krv','개역개정'],['easy','쉬운성경'],['k61','개역한글'
 let VER=(()=>{try{const v=JSON.parse(localStorage.getItem('bible.ver')||'null');return v&&v.m?v:{m:'krv',p:''}}catch(e){return {m:'krv',p:''}}})();
 const VT={},VL={};
 function vName(id){return (VERS.find(x=>x[0]===id)||['',''])[1]}
-function vLoad(id){if(id==='krv'||VT[id]||VL[id])return;VL[id]=1;fetch(VFILE[id]).then(r=>r.ok?r.json():null).then(d=>{VL[id]=0;if(d){VT[id]=d;if((location.hash||'#read')==='#read')renderRead()}else toast('역본 파일을 불러오지 못했어요')}).catch(()=>{VL[id]=0;toast('역본 파일을 불러오지 못했어요')})}
+function vLoad(id){if(id==='krv'||VT[id]||VL[id])return;VL[id]=1;fetch(VFILE[id]).then(r=>r.ok?r.json():null).then(d=>{VL[id]=0;if(d){VT[id]=d;const h=location.hash||'#read';if(h==='#read')renderRead();else if(h==='#qt')renderQT()}else toast('역본 파일을 불러오지 못했어요')}).catch(()=>{VL[id]=0;toast('역본 파일을 불러오지 못했어요')})}
 function vText(id,b,c,v){if(id==='krv')return B[b].c[c][v-1];const d=VT[id];return d?d[b]?.[c]?.[v-1]??'':null}
-function verOpen(){const sh=$('#sheet');$('#shT').textContent='역본 선택';$('#shQ').textContent='왼쪽은 주 역본, 오른쪽은 아래에 같이 보는 대역이에요.';
+function verOpen(){const sh=$('#sheet');$('#shT').textContent='역본 선택';$('#shQ').textContent='왼쪽은 주 역본, 오른쪽은 절마다 아래에 같이 보는 대조 역본이에요.';
  const col=(k,list)=>list.map(([id,n])=>`<button class="vsel${VER[k]===id?' on':''}" data-vk="${k}" data-vid="${id}">${n}${VER[k]===id?' ✓':''}</button>`).join('');
- $('#shB').innerHTML=`<div class="vgrid"><div><b class="vh">주 역본</b>${col('m',VERS)}</div><div><b class="vh">대역</b>${col('p',[['','대역 없음'],...VERS])}</div></div><p class="muted" style="margin-top:10px">형광펜·메모는 개역개정 본문에 붙어요.</p>`;
+ $('#shB').innerHTML=`<div class="vgrid"><div><b class="vh">주 역본</b>${col('m',VERS)}</div><div><b class="vh">대조 역본</b>${col('p',[['','대조 안 함'],...VERS])}</div></div><p class="muted" style="margin-top:10px">형광펜·메모는 개역개정 본문에 붙어요.</p>`;
  sh.classList.add('show')}
+function vBody(b,c,n,t){const vm=VER.m==='krv'?null:vText(VER.m,b,c,n),vp=VER.p&&VER.p!==VER.m?vText(VER.p,b,c,n):null;return (vm==null?kwords(b,c,n,t):`<span class="vt">${esc(vm)}</span>`)+(vp?`<span class="par"><i>${vName(VER.p)}</i> ${esc(vp)}</span>`:'')}
+function vNeed(){if(VER.m!=='krv')vLoad(VER.m);if(VER.p)vLoad(VER.p)}
 function renderRead(){
  fillC();sel.clear();if(VER.m!=='krv')vLoad(VER.m);if(VER.p)vLoad(VER.p);
  const part=pos.b<39?'he':'gr';if(mode!=='ko'&&OL[part]!==2){loadOrig(part).then(()=>{if((location.hash||'#read')==='#read')renderRead()})}
@@ -607,10 +609,10 @@ function qFor(ds){const fx=store.get('bible.qtref.'+ds,null);if(fx&&B[fx.b]?.c[f
 const QF=[['obs','관찰','본문에 무엇이 쓰여 있나요? 누가, 언제, 어디서, 무엇을 했는지, 반복되는 단어와 명령·약속을 적어 보세요.'],['god','하나님은 어떤 분인가요','이 본문에서 드러나는 하나님(예수님, 성령님)의 성품과 일하심을 적어 보세요.'],['me','나에게 주시는 말씀','이 말씀이 오늘 내 삶의 어떤 부분을 비추나요? 깨달은 것, 회개할 것, 붙들 약속을 적어 보세요.'],['act','적용','오늘 실천할 일 한 가지를 구체적으로 적어 보세요. (누구에게, 언제, 무엇을)'],['pray','기도','받은 말씀으로 짧게 기도문을 써 보세요.']];
 function qGet(ds){return store.get('bible.qt.'+ds,{})}
 function qSet(ds,o){store.set('bible.qt.'+ds,o);const idx=store.get('bible.qt.idx',[]);if(!idx.includes(ds)){idx.push(ds);store.set('bible.qt.idx',idx)}}
-function renderQT(){
+function renderQT(){vNeed();
  const today=ymd(new Date());const ds=qDay||today;if(ds===today&&!ODB&&!store.get('bible.qtref.'+ds,null)){odbLoad().then(d=>{if(d&&d.title&&location.hash==='#qt')renderQT()})}const q=qFor(ds);const ch=B[q.b].c[q.c];const label=B[q.b].n+' '+(q.c+1)+':'+q.v1+'-'+q.v2;const N=qGet(ds);
  const [y,m,d]=ds.split('-').map(Number);const wd='일월화수목금토'[new Date(y,m-1,d).getDay()];
- const vs=ch.slice(q.v1-1,q.v2).map((t,i)=>`<div class="v" data-v="${q.v1+i}"${hAttr(q.b,q.c,q.v1+i)}><span class="n">${q.v1+i}</span>${kwords(q.b,q.c,q.v1+i,t)}</div>${memoHtml(q.b,q.c,q.v1+i)}`).join('');
+ const vs=ch.slice(q.v1-1,q.v2).map((t,i)=>`<div class="v" data-v="${q.v1+i}"${hAttr(q.b,q.c,q.v1+i)}><span class="n">${q.v1+i}</span>${vBody(q.b,q.c,q.v1+i,t)}</div>${memoHtml(q.b,q.c,q.v1+i)}`).join('');
  const idx=store.get('bible.qt.idx',[]).filter(x=>{const o=qGet(x);return Object.values(o).some(v=>typeof v==='string'&&v.trim()&&v!==o.study)}).sort().reverse();
  $('#main').innerHTML=`<section class="wide qt" style="max-width:860px">
  <div class="qtnav"><button class="btn" id="qPrev">← 어제</button><button class="btn" id="qToday">오늘</button><button class="btn" id="qNext">내일 →</button><span class="muted">${y}년 ${m}월 ${d}일 (${wd})${ds===today?' · 오늘':''}</span></div>
@@ -664,7 +666,7 @@ function pkClose(){$('#pk').classList.remove('show')}
 function pkGo(){pkClose();goTo(pk.b,pk.c,pk.v)}
 function hlInit(){if(HLW)return;HLW={};const old=store.get('bible.hlw',{});for(const [k,m] of Object.entries(old)){const [b,c,v]=k.split('.').map(Number);const t=B[b]?.c[c]?.[v-1];if(!t)continue;let i=0;const o={};t.split(' ').forEach((w,wi)=>{if(m[wi])for(let j=0;j<[...w].length;j++)o[i+j]=m[wi];i+=[...w].length+1});if(Object.keys(o).length)HLW[k]=o}store.set('bible.hlc',HLW)}
 function kwords(b,c,v,t){hlInit();const m=HLW[b+'.'+c+'.'+v]||{};return [...t].map((ch,i)=>ch===' '?' ':`<span class="kw" data-i="${i}"${m[i]?` data-h="${m[i]}"`:''}>${esc(ch)}</span>`).join('')}
-function penBar(){return `<div class="penbar"><button class="btn${pen?' on':''}" id="penT">${pen?'형광펜 켜짐':'형광펜'}</button>${pen?Object.entries(HCOL).map(([c,v])=>`<button class="pc${pen===c?' on':''}" data-pen="${c}" style="background:${v}" aria-label="${c}"></button>`).join('')+`<button class="btn${pen==='x'?' on':''}" data-pen="x">지우개</button><span class="muted">글자를 누르거나 손가락·마우스로 끌어서 칠하세요</span>`:'<span class="muted">켜면 글자마다 칠할 수 있어요</span>'}</div>`}
+function penBar(){return `<div class="penbar"><button class="btn${pen?' on':''}" id="penT">${pen?'형광펜 켜짐':'형광펜'}</button><button class="btn vbtn" id="verB" aria-label="역본 선택">📖 ${vName(VER.m)}${VER.p&&VER.p!==VER.m?' ↔ '+vName(VER.p):''} ▾</button>${pen?Object.entries(HCOL).map(([c,v])=>`<button class="pc${pen===c?' on':''}" data-pen="${c}" style="background:${v}" aria-label="${c}"></button>`).join('')+`<button class="btn${pen==='x'?' on':''}" data-pen="x">지우개</button><span class="muted">글자를 누르거나 손가락·마우스로 끌어서 칠하세요</span>`:'<span class="muted">켜면 글자마다 칠할 수 있어요</span>'}</div>`}
 function paint(el){const vEl=el.closest('.v');if(!vEl||!pen)return;const k=key(pos.b,pos.c,+vEl.dataset.v),i=el.dataset.i;const m=HLW[k]||(HLW[k]={});
  if(pen==='x'||(painting==='first'&&m[i]===pen)){delete m[i];el.removeAttribute('data-h')}else{m[i]=pen;el.dataset.h=pen}if(!Object.keys(m).length)delete HLW[k]}
 let painting=false,skipClick=false;
@@ -821,7 +823,7 @@ $('#go').addEventListener('submit',e=>{e.preventDefault();const q=$('#q').value;
  TOPIC=null;lastQ=q;$('#q').blur();if(location.hash!=='#search')history.pushState(null,'','#search');route();scrollTo(0,0)});
 $('#selB').addEventListener('change',e=>goTo(+e.target.value,0));
 $('#selC').addEventListener('change',e=>goTo(pos.b,+e.target.value));
-document.addEventListener('click',async e=>{const t=e.target;if(t.closest?.('#verB')){verOpen();return}const vs=t.closest?.('.vsel');if(vs){VER[vs.dataset.vk]=vs.dataset.vid;if(VER.p===VER.m)VER.p='';localStorage.setItem('bible.ver',JSON.stringify(VER));$('#sheet').classList.remove('show');renderRead();return}
+document.addEventListener('click',async e=>{const t=e.target;if(t.closest?.('#verB')){verOpen();return}const vs=t.closest?.('.vsel');if(vs){VER[vs.dataset.vk]=vs.dataset.vid;if(VER.p===VER.m)VER.p='';localStorage.setItem('bible.ver',JSON.stringify(VER));$('#sheet').classList.remove('show');route();return}
  const g=t.closest('[data-go]');if(g){e.preventDefault();const [b,c,v]=g.dataset.go.split('.').map(Number);goTo(b,c,v);return}
  const bk=t.closest('[data-b]');if(bk){pos={b:+bk.dataset.b,c:0};renderRead();return}
  const m=t.closest('[data-m]');if(m){mode=m.dataset.m;store.set('bible.mode',mode);renderRead();return}
