@@ -190,20 +190,32 @@ section h2,.chead h2,.qtref{font-family:"Noto Sans KR",sans-serif!important;font
 .v .par{display:block;margin:6px 0 2px;padding-left:10px;border-left:3px solid var(--accs,#e5dcff);color:var(--muted,#666);font-size:.92em;line-height:1.7}.v .par i{font-style:normal;font-size:12px;font-weight:700;color:var(--acc,#6a3df0);margin-right:4px}
 .tb.vbtn{font-weight:700;color:var(--acc,#6a3df0)}
 .bgbox{background:var(--soft,#f4f4f6);border-radius:16px;padding:16px 18px;line-height:1.8;font-size:16px;margin:4px 0 18px}.bgbox .bgh{display:block;color:var(--acc,#6a3df0);font-size:14px;margin-top:10px}.bgbox .bgh:first-child{margin-top:0}
+header nav#drawer{position:fixed!important;top:0;left:0;bottom:0;width:min(78vw,300px);max-width:none;margin:0;padding:0 0 20px!important;display:flex!important;flex-direction:column;flex-wrap:nowrap!important;gap:2px;overflow-y:auto;overflow-x:hidden;background:var(--bg,#fff);z-index:1001;transform:translateX(-105%);transition:transform .25s ease;box-shadow:4px 0 24px rgba(0,0,0,.18)}
+body.dr-open header nav#drawer{transform:none}
+#drawer .drh{display:flex;justify-content:space-between;align-items:center;padding:18px 20px 10px;font-size:20px}
+#drawer .drh button{border:0;background:none;font-size:28px;line-height:1;cursor:pointer;color:inherit;min-width:44px;min-height:44px}
+header nav#drawer a{display:block;padding:14px 22px!important;border-radius:0!important;font-size:17px;color:var(--ink,#222)!important;opacity:1!important;margin:0!important}
+header nav#drawer a.on{color:var(--acc,#6a3df0)!important;background:var(--accs,#efe9ff)!important;font-weight:800}
+header nav#drawer a.on::after{display:none}
+header nav#drawer a.adm{margin-top:auto!important;opacity:.6!important;font-weight:500}
+#drOv{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:1000;opacity:0;pointer-events:none;transition:opacity .25s}
+body.dr-open #drOv{opacity:1;pointer-events:auto}
+#bnav{display:none!important}
+@media(prefers-reduced-motion:reduce){header nav#drawer,#drOv{transition:none}}
 </style>
 </head>
 <body>
 <header>
  <div class="top">
-  <div><h1>나의 성경</h1></div>
+  <div><h1><a href="#read" id="homeL" style="color:inherit;text-decoration:none">나의 성경</a></h1></div>
   <form class="bar" id="go">
-   <button type="button" class="btn" id="pkOpen">목차</button><select id="selB" aria-label="책"></select>
+   <button type="button" class="btn" id="menuB" aria-label="메뉴 열기" aria-expanded="false" style="font-size:20px;padding-left:14px;padding-right:14px">☰</button><button type="button" class="btn" id="pkOpen">목차</button><select id="selB" aria-label="책"></select>
    <select id="selC" aria-label="장"></select>
    <input id="q" type="search" placeholder="단어 또는 장절 (예: 은혜, 요 3:16)" aria-label="검색">
    <button class="btn" type="submit">찾기</button>
   </form>
  </div>
- <nav><a href="#read" id="t-read">읽기</a><a href="#qt" id="t-qt">큐티</a><a href="#tongdok" id="t-tongdok">통독 현황</a><a href="#search" id="t-search">상황별 말씀</a><a href="#sermon" id="t-sermon">설교 요약</a><a href="#hymn" id="t-hymn">찬송가</a><a href="#saved" id="t-saved">메모 · 저장</a><a href="#admin" id="t-admin" class="adm" title="관리자" aria-label="관리자">⚙ 관리</a></nav>
+ <div id="drOv"></div><nav id="drawer" aria-label="메뉴"><div class="drh"><b>메뉴</b><button type="button" id="drX" aria-label="메뉴 닫기">×</button></div><a href="#read" id="t-read">읽기</a><a href="#qt" id="t-qt">큐티</a><a href="#tongdok" id="t-tongdok">통독 현황</a><a href="#search" id="t-search">상황별 말씀</a><a href="#sermon" id="t-sermon">설교 요약</a><a href="#hymn" id="t-hymn">찬송가</a><a href="#saved" id="t-saved">메모 · 저장</a><a href="#admin" id="t-admin" class="adm" title="관리자" aria-label="관리자">⚙ 관리</a></nav>
 </header>
 <main id="main">
  <div class="wide"><p>성경 본문을 불러오는 중이에요… <span id="pct"></span></p><div class="load"><i id="bar"></i></div></div>
@@ -812,7 +824,7 @@ function hl(){if(!pend)return;const v=pend;pend=0;const el=document.querySelecto
 
 function updActs(){const a=$('#acts');if(!a)return;a.classList.toggle('show',sel.size>0);$('#selN').textContent=sel.size+'절 선택'}
 
-addEventListener('hashchange',route);document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='admPw')admLogin()});
+addEventListener('hashchange',route);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('dr-open')){document.body.classList.remove('dr-open')}});document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='admPw')admLogin()});
 document.addEventListener('toggle',e=>{const b=e.target.dataset?.tdb;if(b!=null){e.target.open?tdOpen.add(+b):tdOpen.delete(+b)}},true);
 document.addEventListener('pointerdown',e=>{if(!pen)return;const kw=e.target.closest?.('.text .kw');if(!kw)return;painting='first';paint(kw);painting='drag';e.preventDefault()});
 document.addEventListener('pointermove',e=>{if(painting!=='drag')return;const el=document.elementFromPoint(e.clientX,e.clientY)?.closest?.('.text .kw');if(el)paint(el)});
@@ -823,7 +835,7 @@ $('#go').addEventListener('submit',e=>{e.preventDefault();const q=$('#q').value;
  TOPIC=null;lastQ=q;$('#q').blur();if(location.hash!=='#search')history.pushState(null,'','#search');route();scrollTo(0,0)});
 $('#selB').addEventListener('change',e=>goTo(+e.target.value,0));
 $('#selC').addEventListener('change',e=>goTo(pos.b,+e.target.value));
-document.addEventListener('click',async e=>{const t=e.target;if(t.closest?.('#verB')){verOpen();return}const vs=t.closest?.('.vsel');if(vs){VER[vs.dataset.vk]=vs.dataset.vid;if(VER.p===VER.m)VER.p='';localStorage.setItem('bible.ver',JSON.stringify(VER));$('#sheet').classList.remove('show');route();return}
+document.addEventListener('click',async e=>{const t=e.target;if(t.closest?.('#menuB')){document.body.classList.add('dr-open');$('#menuB').setAttribute('aria-expanded','true');return}if(t.closest?.('#drX')||t.id==='drOv'||t.closest?.('#drawer a')){document.body.classList.remove('dr-open');$('#menuB')?.setAttribute('aria-expanded','false');if(t.closest?.('#drawer a')&&t.closest('a').getAttribute('href')===(location.hash||'#read')){route();scrollTo(0,0)}if(!t.closest?.('#drawer a'))return}if(t.closest?.('#homeL')&&(location.hash||'#read')==='#read'){e.preventDefault();route();scrollTo(0,0);return}if(t.closest?.('#verB')){verOpen();return}const vs=t.closest?.('.vsel');if(vs){VER[vs.dataset.vk]=vs.dataset.vid;if(VER.p===VER.m)VER.p='';localStorage.setItem('bible.ver',JSON.stringify(VER));$('#sheet').classList.remove('show');route();return}
  const g=t.closest('[data-go]');if(g){e.preventDefault();const [b,c,v]=g.dataset.go.split('.').map(Number);goTo(b,c,v);return}
  const bk=t.closest('[data-b]');if(bk){pos={b:+bk.dataset.b,c:0};renderRead();return}
  const m=t.closest('[data-m]');if(m){mode=m.dataset.m;store.set('bible.mode',mode);renderRead();return}
