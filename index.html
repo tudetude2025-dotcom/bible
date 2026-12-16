@@ -123,6 +123,7 @@ footer{max-width:1240px;margin:auto;padding:0 16px 32px;color:var(--mute);font-s
 .arr:hover{opacity:1}#arL{left:6px}#arR{right:6px}body.onread .arr{display:block}
 @media(max-width:700px){.arr{top:auto;bottom:18px;transform:none;width:46px;height:46px;border-radius:50%;font-size:30px;opacity:.6;box-shadow:0 2px 8px rgba(0,0,0,.2)}#arL{left:12px}#arR{right:12px}}
 @media(hover:none){.arr:hover{opacity:.6}}
+.say{border:1px solid var(--teal);background:transparent;border-radius:50%;width:34px;height:34px;font-size:16px;cursor:pointer;vertical-align:middle;margin-left:4px}
 </style>
 </head>
 <body>
@@ -207,8 +208,16 @@ function gMorph(m){if(!m)return '';const p=m.split('-');const h=p[0];
  const POS={N:'명사',A:'형용사',T:'관사',P:'인칭대명사',R:'관계대명사',D:'지시대명사',C:'상호대명사',F:'재귀대명사',I:'의문대명사',X:'부정대명사',Q:'상관대명사',K:'상관대명사',S:'소유대명사',ADV:'부사',CONJ:'접속사',PREP:'전치사',PRT:'불변화사',INJ:'감탄사',HEB:'히브리어 음역',ARAM:'아람어 음역',COND:'조건 접속사'};
  let d=POS[h]||h;const rest=p.slice(1).join('-');if(h==='PRT'&&rest==='N')return '부정 불변화사';if(rest){const cc=rest.replace(/^[123]/,'');d+=' '+(/^[123]/.test(rest)?rest[0]+'인칭 ':'')+cng(cc.replace(/-.*/,''))}return d.trim()}
 function morphKo(m,s){return s&&s[0]==='H'?hMorph(m):gMorph(m)}
-async function lexShow(w){const L=await loadLex();const s=w.dataset.st,e=L?.[s];const v=w.closest('.v')?.dataset.v;
- $('#lex').innerHTML=`<button class="x" aria-label="닫기">×</button><b>${esc(w.dataset.w)}</b>`+(e?` <span class="tr">${esc(e[1])}</span><p style="margin:6px 0 2px">원형: <b>${esc(e[0])}</b> · ${esc(morphKo(w.dataset.mo,s))}</p><p style="margin:6px 0 2px">뜻: ${esc(e[2])}</p><p class="muted" style="margin:2px 0">흠정역(KJV) 번역: ${esc(e[3])}</p>`:`<p>${esc(morphKo(w.dataset.mo,s))}</p>`)+`<span class="st">스트롱 번호 ${esc(s||'-')}</span>`+(v?` <button class="btn" data-oa="${pos.b}.${pos.c}.${v}" style="margin-top:8px">이 절 원문 분석 (AI)</button>`:'');
+
+let VOX=[];function voxLoad(){try{VOX=speechSynthesis.getVoices()||[]}catch(e){VOX=[]}}if('speechSynthesis' in window){voxLoad();speechSynthesis.onvoiceschanged=voxLoad}
+function voxFor(l){return VOX.find(v=>v.lang&&v.lang.toLowerCase().startsWith(l))}
+function sayW(word,st){if(!('speechSynthesis' in window)){toast('이 브라우저는 소리 읽기를 지원하지 않아요');return}
+ if(!VOX.length)voxLoad();const he=/[֐-׿]/.test(word);const t=word.replace(/[\/֑-ֽ֯׀׃׆]/g,'').replace(/[־]/g,' ');
+ const vo=voxFor(he?'he':'el');const u=new SpeechSynthesisUtterance();
+ if(vo){u.voice=vo;u.lang=vo.lang;u.text=t}else{const x=LEXS?.[st]?.[1];if(!x){toast(he?'이 기기에 히브리어 음성이 없어요':'이 기기에 헬라어 음성이 없어요');return}u.lang='en-US';u.text=x.replace(/[ʼʻ'’]/g,'');toast((he?'히브리어':'헬라어')+' 음성이 없어 음역으로 읽어요')}
+ u.rate=0.75;speechSynthesis.cancel();speechSynthesis.speak(u)}
+async function lexShow(w){sayW(w.dataset.w,w.dataset.st);const L=await loadLex();const s=w.dataset.st,e=L?.[s];const v=w.closest('.v')?.dataset.v;
+ $('#lex').innerHTML=`<button class="x" aria-label="닫기">×</button><b>${esc(w.dataset.w)}</b> <button class="say" data-say="${esc(w.dataset.w)}" data-sst="${esc(s||'')}" aria-label="발음 듣기" title="발음 듣기">🔊</button>`+(e?` <span class="tr">${esc(e[1])}</span><p style="margin:6px 0 2px">원형: <b>${esc(e[0])}</b> · ${esc(morphKo(w.dataset.mo,s))}</p><p style="margin:6px 0 2px">뜻: ${esc(e[2])}</p><p class="muted" style="margin:2px 0">흠정역(KJV) 번역: ${esc(e[3])}</p>`:`<p>${esc(morphKo(w.dataset.mo,s))}</p>`)+`<span class="st">스트롱 번호 ${esc(s||'-')}</span>`+(v?` <button class="btn" data-oa="${pos.b}.${pos.c}.${v}" style="margin-top:8px">이 절 원문 분석 (AI)</button>`:'');
  $('#lex').classList.add('show')}
 async function origAnalyze(b,c,v){const og=O.text[b+'.'+c],raw=og?.v[v];if(!raw)return;const ko=B[b].c[c][v-1],label=B[b].n+' '+(c+1)+':'+v;
  const sh=$('#sheet');$('#shT').textContent=label+' 원문 분석';$('#shQ').textContent=plainO(raw)+'\n'+ko;$('#shB').textContent='원문을 분석하는 중이에요… (20~40초)';sh.classList.add('show');
@@ -598,6 +607,7 @@ document.addEventListener('click',async e=>{const t=e.target;
  const bk=t.closest('[data-b]');if(bk){pos={b:+bk.dataset.b,c:0};renderRead();return}
  const m=t.closest('[data-m]');if(m){mode=m.dataset.m;store.set('bible.mode',mode);renderRead();return}
  if(t.id==='litGo'){const re=/다시/.test(t.textContent);litRun(pos.b,pos.c,re);return}
+ const sy=t.closest('[data-say]');if(sy){sayW(sy.dataset.say,sy.dataset.sst);return}
  const oa=t.closest('[data-oa]');if(oa){const [b,c,v]=oa.dataset.oa.split('.').map(Number);$('#lex').classList.remove('show');origAnalyze(b,c,v);return}
  const w=t.closest('.w');if(w&&w.dataset.st!==undefined){document.querySelectorAll('.w.on').forEach(x=>x.classList.remove('on'));w.classList.add('on');lexShow(w);return}
  if(w){document.querySelectorAll('.w.on').forEach(x=>x.classList.remove('on'));w.classList.add('on');
