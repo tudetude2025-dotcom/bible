@@ -311,11 +311,12 @@ function dailyHtml(){const d=new Date(),key=d.toISOString().slice(0,10);if(store
  const all=[];TOPICS.forEach(t=>t.p.forEach(r=>all.push([t,r])));const day=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);const [t,r]=all[(day*7)%all.length];let x;try{x=pick(r)}catch(e){return ''}
  return `<div class="daily"><button class="x" id="dvX" aria-label="오늘은 닫기">×</button><div class="dl">오늘의 말씀 · ${d.getMonth()+1}월 ${d.getDate()}일</div><p class="dt">${esc(x.t)}</p><p class="dr"><a href="#read" data-go="${x.b}.${x.c}.${x.v}">${esc(x.label)}</a> · <span class="muted">${esc(t.n)}</span></p><p class="dm">${esc(t.d)}</p></div>`}
 /* 자동 통독 체크 */
-const RDA={k:'',t0:0,no:new Set()};let rdObs=null;
-function autoRd(force){const k=pos.b+'.'+pos.c;if(RDA.no.has(k)||isRd(pos.b,pos.c))return;const need=Math.min(90,Math.max(15,B[pos.b].c[pos.c].length*2))*1000;
+const RDNEED=5000;const RDA={k:'',t0:0,no:new Set()};
+addEventListener('scroll',()=>{if((location.hash||'#read')!=='#read')return;const pg=document.querySelector('.pager');if(pg&&pg.getBoundingClientRect().top<innerHeight&&Date.now()-RDA.t0>=RDNEED)autoRd()},{passive:true});let rdObs=null;
+function autoRd(force){const k=pos.b+'.'+pos.c;if(RDA.no.has(k)||isRd(pos.b,pos.c))return;const need=RDNEED;
  if(force||Date.now()-RDA.t0>=need){setRd(pos.b,pos.c,true);const bt=$('#rdThis');if(bt){bt.classList.add('on');bt.textContent='✓ 읽음'}toast('이 장을 통독에 체크했어요')}}
 function rdWatch(){const k=pos.b+'.'+pos.c;if(RDA.k!==k){RDA.k=k;RDA.t0=Date.now()}rdObs?.disconnect();const pg=$('.pager');if(!pg||!('IntersectionObserver' in window))return;
- rdObs=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){const w=Math.max(0,Math.min(90,Math.max(15,B[pos.b].c[pos.c].length*2))*1000-(Date.now()-RDA.t0));setTimeout(()=>{if(RDA.k===k&&$('.pager')&&(location.hash||'#read')==='#read'){const r=$('.pager').getBoundingClientRect();if(r.top<innerHeight)autoRd()}},w+50)}});rdObs.observe(pg)}
+ rdObs=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){const w=Math.max(0,RDNEED-(Date.now()-RDA.t0));setTimeout(()=>{if(RDA.k===k&&$('.pager')&&(location.hash||'#read')==='#read'){const r=$('.pager').getBoundingClientRect();if(r.top<innerHeight)autoRd()}},w+50)}});rdObs.observe(pg)}
 function renderRead(){
  fillC();sel.clear();
  const part=pos.b<39?'he':'gr';if(mode!=='ko'&&OL[part]!==2){loadOrig(part).then(()=>{if((location.hash||'#read')==='#read')renderRead()})}
