@@ -220,6 +220,10 @@ body:has(#sheet.show) .arr{display:none!important}
 .qzi{font:inherit;font-size:18px;border:0;border-bottom:2px solid var(--acc,#6a3df0);background:var(--bg,#fff);border-radius:6px 6px 0 0;padding:0 4px;text-align:center;color:inherit}
 .qzi.ok{border-color:#2f9e44;background:#ebfbee}.qzi.no{border-color:#e03131;background:#fff5f5}
 .qzok{color:#2f9e44;font-weight:800}.qzno{color:#e03131}.qzno span{display:block;color:var(--ink,#222);margin-top:4px}
+.qq{font-weight:700;color:var(--acc,#6a3df0);background:var(--soft,#f4f4f6);border-radius:12px;padding:10px 12px;margin:6px 0 4px;line-height:1.6}
+.qq::before{content:'Q. '}
+.qqbar{margin:18px 0 -4px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.qtrec{display:flex;flex-direction:column;gap:8px}.qtr{display:block;text-decoration:none;color:inherit}.qtr p{margin:4px 0 0}
 </style>
 </head>
 <body>
@@ -697,7 +701,7 @@ async function cardDraw(){const W=1080,Hh=1080,cv=document.createElement('canvas
  CARD.url=cv.toDataURL('image/png');CARD.cv=cv;
  const sh=$('#sheet');$('#shT').textContent='말씀 카드';$('#shQ').textContent='배경을 고르고 저장하거나 공유하세요.';
  $('#shB').innerHTML=`<img src="${CARD.url}" alt="${esc(CARD.ref)} 말씀 카드" style="width:100%;border-radius:14px;display:block"><div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0">${CTH.map(([n,[a,b2]],i)=>`<button class="ctb${i===CARD.th%CTH.length?' on':''}" data-cth="${i}" style="background:linear-gradient(135deg,${a},${b2})" aria-label="${n}">${n}</button>`).join('')}</div><div style="display:flex;gap:8px"><button class="btn pri" data-csave="1">이미지 저장</button><button class="btn" data-cshare="1">공유하기</button></div>`;sh.classList.add('show')}
-function cardSave(){const a=document.createElement('a');a.href=CARD.url;a.download=CARD.ref.replace(/[^\w가-힣:-]+/g,'_')+'.png';document.body.appendChild(a);a.click();a.remove()}
+function cardSave(){const a=document.createElement('a');a.href=CARD.url;a.download='bible-card-'+Date.now()+'.png';document.body.appendChild(a);a.click();a.remove()}
 async function cardShare(){try{const blob=await new Promise(r=>CARD.cv.toBlob(r,'image/png'));const f=new File([blob],'verse.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:CARD.ref,text:CARD.txt+' — '+CARD.ref});return}}catch(e){if(e?.name==='AbortError')return}
  try{await navigator.clipboard.writeText(CARD.txt+' — '+CARD.ref);toast('이 기기는 이미지 공유가 안 돼서 글로 복사했어요. 이미지는 저장해서 보내 주세요')}catch(e){cardSave()}}
 
@@ -796,6 +800,34 @@ function renderQuiz(){const st=store.get('bible.quiz',{ok:0,n:0});if(!QZ){qzNew(
 function qzCheck(){let all=true;document.querySelectorAll('.qzi').forEach(inp=>{const ans=qzNorm(QZ.w[+inp.dataset.qi]),ok=qzNorm(inp.value)===ans;inp.classList.toggle('ok',ok);inp.classList.toggle('no',!ok);if(!ok)all=false});
  const st=store.get('bible.quiz',{ok:0,n:0});if(!QZ.done){st.n++;if(all)st.ok++;store.set('bible.quiz',st);QZ.done=true;const q=$('#qzSt');if(q)q.textContent=`지금까지 ${st.n}번 풀고 ${st.ok}번 다 맞혔어요.`}
  $('#qzMsg').innerHTML=all?'<p class="qzok">다 맞혔어요! 🎉</p>':`<p class="qzno">틀린 칸이 있어요. 정답: <span>${esc(QZ.it.t)}</span></p>`}
+
+/* ===== 큐티 저장 · 날마다 바뀌는 질문 ===== */
+function qTime(t){const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${d.getHours()<12?'오전':'오후'} ${(d.getHours()%12)||12}:${String(d.getMinutes()).padStart(2,'0')}`}
+let qqCur='',qqAb=null;
+function qqBar(ds,q,label,N){if(N.qs&&N.qsref===label)return `<span class="muted">✍️ 오늘 본문(${esc(label)})에 맞춘 질문이에요.</span> <button class="tb" data-qqre="1">질문 다시 받기</button>`;
+ setTimeout(()=>qqRun(ds,q,label),80);return `<span class="muted">✍️ 오늘 본문에 맞는 질문을 만드는 중이에요…</span>`}
+async function qqRun(ds,q,label,force){const key=ds+'|'+label;if(qqCur===key&&!force)return;qqCur=key;await aiLoad();const bar=$('#qqBar');if(!bar)return;
+ if(!AI){bar.innerHTML='<span class="muted">AI를 쓸 수 없어서 기본 질문으로 보여 드려요.</span>';qqCur='';return}
+ qqAb?.abort();qqAb=new AbortController();
+ const ch=B[q.b].c[q.c],txt=ch.slice(q.v1-1,q.v2).map((t,i)=>(q.v1+i)+' '+t).join('\n');
+ const prompt=`당신은 큐티 교재를 쓰는 목회자입니다. 아래 본문으로 오늘 큐티할 때 답할 묵상 질문을 만들어 주세요.\n본문(개역개정): ${label}\n${txt}\n\n아래 다섯 줄만, 다른 말 없이, 각 줄을 "키|질문" 형식으로 쓰세요. 질문은 이 본문의 구체적인 인물·단어·사건·절 번호를 넣어 한두 문장으로, 쉬운 한국어로 쓰세요. 마크다운 기호는 쓰지 마세요.\nobs|본문에 쓰인 내용을 관찰하게 하는 질문\ngod|이 본문에서 하나님(예수님, 성령님)이 어떤 분인지 찾게 하는 질문\nme|이 말씀이 내 마음과 삶을 비추게 하는 질문\nact|오늘 구체적으로 실천할 일을 정하게 하는 질문\npray|이 본문으로 기도하게 이끄는 한 문장 안내`;
+ let out='';
+ try{await AI(prompt,{signal:qqAb.signal,modelTier:'default',onText:({text})=>{out=text}});
+  const qs={};out.split('\n').forEach(l=>{const m=l.replace(/^[\s\-*•\d.]+/,'').match(/^(obs|god|me|act|pray)\s*[|:：]\s*(.+)$/);if(m)qs[m[1]]=m[2].trim()});
+  if(Object.keys(qs).length<3)throw new Error('parse');
+  const N=qGet(ds);N.qs=qs;N.qsref=label;qSet(ds,N);
+  if(qqCur!==key)return;
+  document.querySelectorAll('[data-qqk]').forEach(el=>{const v=qs[el.dataset.qqk];if(v){el.textContent=v;el.style.display=''}});
+  const b=$('#qqBar');if(b)b.innerHTML=`<span class="muted">✍️ 오늘 본문(${esc(label)})에 맞춘 질문이에요.</span> <button class="tb" data-qqre="1">질문 다시 받기</button>`}
+ catch(e){if(e?.name==='AbortError')return;qqCur='';const b=$('#qqBar');if(b)b.innerHTML='<span class="muted">질문을 만들지 못했어요.</span> <button class="tb" data-qqre="1">다시 시도</button>'}}
+function qSaveNow(){const ds=qDay||ymd(new Date());const N=qGet(ds);document.querySelectorAll('textarea[data-qf]').forEach(t=>{N[t.dataset.qf]=t.value});
+ const q=qFor(ds);N.ref=B[q.b].n+' '+(q.c+1)+':'+q.v1+'-'+q.v2;N.savedAt=Date.now();qSet(ds,N);
+ const sv=$('#qSaved');if(sv)sv.textContent='저장됨 · '+qTime(N.savedAt);toast('큐티를 저장했어요');
+ try{if(typeof syncId==='function'&&syncId()&&typeof syncNow==='function')syncNow()}catch(e){}}
+function qRecs(){return store.get('bible.qt.idx',[]).filter(x=>{const o=qGet(x);return QF.some(([k])=>(o[k]||'').trim())}).sort().reverse()}
+function qAllText(){return qRecs().map(ds=>{const q=qFor(ds),N=qGet(ds);return `[큐티 ${ds}] ${B[q.b].n} ${q.c+1}:${q.v1}-${q.v2}\n\n`+QF.map(([k,t])=>`■ ${t}${N.qs?.[k]?'\n  (질문) '+N.qs[k]:''}\n${N[k]||''}`).join('\n\n')}).join('\n\n────────────\n\n')}
+function qDownload(){const t=qAllText();if(!t){toast('아직 쓴 큐티가 없어요');return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/plain;charset=utf-8'}));a.download='my-qt-'+ymd(new Date())+'.txt';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast('파일로 내려받았어요')}
+function qtSavedHtml(){const r=qRecs();return `<h2 style="font:700 32px/1.1 'Gowun Batang',serif;color:var(--wine2);margin:0 0 8px">내 큐티 기록 ${r.length}</h2>${r.length?`<div class="qtrec">${r.map(ds=>{const q=qFor(ds),N=qGet(ds);const first=QF.map(([k])=>(N[k]||'').trim()).find(Boolean)||'';return `<a href="#qt" class="res qtr" data-qdo="${ds}"><b>${ds.slice(0,4)}.${ds.slice(5,7)}.${ds.slice(8)}</b> <span class="muted">${esc(AB[q.b]+' '+(q.c+1)+':'+q.v1+'-'+q.v2)}${N.savedAt?' · 저장됨':''}</span><p>${esc(first.slice(0,80))}${first.length>80?'…':''}</p></a>`}).join('')}</div><button class="btn" id="qDl" style="margin-top:8px">모든 큐티 파일로 받기</button>`:'<p class="muted">큐티에서 쓰고 ‘큐티 저장’을 누르면 여기에 모여요.</p>'}<div style="height:24px"></div>`}
 const QPLAN=[['막',1,16],['시',1,20],['창',1,25],['빌',1,4],['룻',1,4],['요',1,21],['시',21,41],['약',1,5],['삼상',1,17],['엡',1,6],['욘',1,4],['벧전',1,5],['시',42,72],['행',1,12]];
 let QP=null;function qplan(){if(QP)return QP;QP=[];for(const [a,c1,c2] of QPLAN){const b=AB.indexOf(a);for(let c=c1-1;c<c2;c++){const n=B[b].c[c].length,k=Math.ceil(n/16),sz=Math.ceil(n/k);for(let i=0;i<k;i++)QP.push({b,c,v1:i*sz+1,v2:Math.min(n,(i+1)*sz)})}}return QP}
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -808,7 +840,7 @@ function renderQT(){vNeed();
  const today=ymd(new Date());const ds=qDay||today;if(ds===today&&!ODB&&!store.get('bible.qtref.'+ds,null)){odbLoad().then(d=>{if(d&&d.title&&location.hash==='#qt')renderQT()})}const q=qFor(ds);const ch=B[q.b].c[q.c];const label=B[q.b].n+' '+(q.c+1)+':'+q.v1+'-'+q.v2;const N=qGet(ds);
  const [y,m,d]=ds.split('-').map(Number);const wd='일월화수목금토'[new Date(y,m-1,d).getDay()];
  const vs=ch.slice(q.v1-1,q.v2).map((t,i)=>`<div class="v" data-v="${q.v1+i}"${hAttr(q.b,q.c,q.v1+i)}><span class="n">${q.v1+i}</span>${vBody(q.b,q.c,q.v1+i,t)}</div>${memoHtml(q.b,q.c,q.v1+i)}`).join('');
- const idx=store.get('bible.qt.idx',[]).filter(x=>{const o=qGet(x);return Object.values(o).some(v=>typeof v==='string'&&v.trim()&&v!==o.study)}).sort().reverse();
+ const idx=store.get('bible.qt.idx',[]).filter(x=>{const o=qGet(x);return QF.some(([k])=>(o[k]||'').trim())}).sort().reverse();
  $('#main').innerHTML=`<section class="wide qt" style="max-width:860px">
  <div class="qtnav"><button class="btn" id="qPrev">← 어제</button><button class="btn" id="qToday">오늘</button><button class="btn" id="qNext">내일 →</button><span class="muted">${y}년 ${m}월 ${d}일 (${wd})${ds===today?' · 오늘':''}</span></div>
  <div class="qtref">${esc(label)}</div><p class="muted" style="margin:0 0 14px">${q.odb?'오늘의 양식 본문으로 큐티해요':'매일 큐티 · 마가복음부터 시편, 창세기, 요한복음 등을 하루 10~16절씩 읽어요'}</p>
@@ -819,8 +851,9 @@ function renderQT(){vNeed();
  <div class="acts" id="acts"><span id="selN"></span><span class="hcs" aria-label="형광펜"><button class="hc" data-hc="y" style="background:#ffe066" aria-label="노랑"></button><button class="hc" data-hc="g" style="background:#8ce99a" aria-label="초록"></button><button class="hc" data-hc="b" style="background:#74c0fc" aria-label="파랑"></button><button class="hc" data-hc="p" style="background:#faa2c1" aria-label="분홍"></button><button class="hc" data-hc="v" style="background:#b197fc" aria-label="보라"></button><button class="hc x" data-hc="" aria-label="형광펜 지우기">지우기</button></span><button class="btn" id="aMemo">메모</button><button class="btn" id="aSave">저장</button><button class="btn" id="aCopy">복사</button><button class="btn" id="aCard">카드</button><button class="btn" id="aEx">해설</button><button class="btn" id="aClr">선택 해제</button></div>
  <h3>3. 연구 도움</h3><p class="hint">본문 배경, 흐름, 핵심 원어 단어, 함께 읽을 구절, 묵상 질문을 정리해 드려요. 먼저 스스로 관찰해 본 뒤에 열어 보세요.</p>
  <button class="btn pri" id="qStudy">연구 도움 ${N.study?'다시 ':''}받기</button><div class="qtbox study" id="qStudyOut" style="margin-top:10px;${N.study?'':'display:none'}">${esc(N.study||'')}</div>
- ${QF.map(([k,t,h],i)=>`<h3>${i+4}. ${t}</h3><p class="hint">${h}</p><textarea data-qf="${k}" rows="3">${esc(N[k]||'')}</textarea>`).join('')}
- <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><button class="btn" id="qCopy">큐티 전체 복사</button><span class="muted" id="qSaved" style="align-self:center">쓰는 대로 이 브라우저에 저장돼요</span></div>
+ <div class="qqbar" id="qqBar">${qqBar(ds,q,label,N)}</div>
+ ${QF.map(([k,t,h],i)=>`<h3>${i+4}. ${t}</h3>${N.qs?.[k]?`<p class="qq" data-qqk="${k}">${esc(N.qs[k])}</p>`:`<p class="qq" data-qqk="${k}" style="display:none"></p>`}<p class="hint">${h}</p><textarea data-qf="${k}" rows="3" placeholder="여기에 적어요">${esc(N[k]||'')}</textarea>`).join('')}
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><button class="btn pri" id="qSave">💾 큐티 저장</button><button class="btn" id="qCopy">큐티 전체 복사</button><button class="btn" id="qDl">모든 큐티 파일로 받기</button><span class="muted" id="qSaved" style="align-self:center">${N.savedAt?'저장됨 · '+qTime(N.savedAt):'쓰는 대로 자동으로도 저장돼요'}</span></div>
  ${idx.length?`<h3>지난 큐티 기록</h3><div class="qtlist">${idx.map(x=>{const qq=qFor(x);return `<a href="#qt" data-qd="${x}">${x.slice(5).replace('-','/')} ${esc(AB[qq.b]+' '+(qq.c+1)+':'+qq.v1)}</a>`}).join('')}</div>`:''}
  </section>`;
  pos={b:q.b,c:q.c};sel.clear();
@@ -988,7 +1021,7 @@ function renderSaved(){
   <p>${esc(B[b].c[c][v-1])}</p><textarea data-note="${esc(s.k)}" rows="2" placeholder="묵상·설교 메모">${esc(s.note||'')}</textarea>
   <button class="btn" data-del="${esc(s.k)}" style="margin-top:6px">삭제</button></div>`}).join(''):'<p>아직 저장한 구절이 없어요.</p>'}</section>`;
  const mks=Object.entries(MEMO).filter(([k,m])=>{const [b,c,v]=k.split('.').map(Number);return m?.t&&B[b]?.c[c]?.[v-1]}).sort((a,b)=>b[1].u-a[1].u);
- $('#main').querySelector('section').insertAdjacentHTML('afterbegin',`<h2 style="font:700 32px/1.1 'Gowun Batang',serif;color:var(--wine2);margin:0 0 8px">구절 메모 ${mks.length}</h2>${mks.length?mks.map(([k,m])=>{const [b,c,v]=k.split('.').map(Number);return `<div class="res"><a href="#read" data-go="${b}.${c}.${v}">${esc(ref(b,c,v))}</a><p>${esc(B[b].c[c][v-1])}</p><div class="memo" style="margin-left:0;cursor:default">${esc(m.t)}</div></div>`}).join(''):'<p class="muted">읽기나 큐티에서 절을 누르고 ‘메모’를 누르면 그 절에 메모를 달 수 있어요.</p>'}<div style="height:24px"></div>`);
+ $('#main').querySelector('section').insertAdjacentHTML('afterbegin',qtSavedHtml()+`<h2 style="font:700 32px/1.1 'Gowun Batang',serif;color:var(--wine2);margin:0 0 8px">구절 메모 ${mks.length}</h2>${mks.length?mks.map(([k,m])=>{const [b,c,v]=k.split('.').map(Number);return `<div class="res"><a href="#read" data-go="${b}.${c}.${v}">${esc(ref(b,c,v))}</a><p>${esc(B[b].c[c][v-1])}</p><div class="memo" style="margin-left:0;cursor:default">${esc(m.t)}</div></div>`}).join(''):'<p class="muted">읽기나 큐티에서 절을 누르고 ‘메모’를 누르면 그 절에 메모를 달 수 있어요.</p>'}<div style="height:24px"></div>`);
  hlInit();const wk=Object.keys(HLW).map(k=>k.split('.').map(Number)).filter(([b,c,v])=>B[b]?.c[c]?.[v-1]).sort((x,y)=>x[0]-y[0]||x[1]-y[1]||x[2]-y[2]);
  const hk=Object.keys(HL).map(k=>k.split('.').map(Number)).filter(([b,c,v])=>B[b]?.c[c]?.[v-1]).sort((x,y)=>x[0]-y[0]||x[1]-y[1]||x[2]-y[2]);
  $('#main').querySelector('section').insertAdjacentHTML('beforeend',`<h2 style="font:700 28px/1.1 'Gowun Batang',serif;color:var(--wine2);margin:32px 0 8px">형광펜 칠한 구절 ${hk.length+wk.length}</h2>
@@ -1089,6 +1122,10 @@ if(u.dataset?.plan){store.set('bible.plan',{id:u.dataset.plan,start:ymd(new Date
  if(u.dataset?.qnext){qzNew(QZ?.src||'def',QZ?.lvl||1);return}
  if(u.dataset?.qhint){document.querySelectorAll('.qzi').forEach(inp=>{if(!inp.value){const a=qzNorm(QZ.w[+inp.dataset.qi]);inp.value=a[0]||''}});return}
 }
+ if(t.id==='qSave'){qSaveNow();return}
+ if(t.id==='qDl'){qDownload();return}
+ if(t.dataset?.qqre){const ds=qDay||ymd(new Date());const q=qFor(ds);qqRun(ds,q,B[q.b].n+' '+(q.c+1)+':'+q.v1+'-'+q.v2,true);const b=$('#qqBar');if(b)b.innerHTML='<span class="muted">✍️ 질문을 새로 만드는 중이에요…</span>';return}
+ {const qo=t.closest('[data-qdo]');if(qo){e.preventDefault();qDay=qo.dataset.qdo;if(location.hash==='#qt')renderQT();else location.hash='qt';scrollTo(0,0);return}}
  if(t.id==='faithGo'){const v=$('#faithTx').value.trim();if(v)faithAsk(v);return}if(t.dataset?.fdel!=null){const L=fGet();L.splice(+t.dataset.fdel,1);fSet(L);renderSearch();$('#faithBox')?.scrollIntoView({block:'start'});return}if(t.id==='askGo'){const v=$('#askTx').value.trim();if(v)askSituation(v);return}
  const tp=t.closest('[data-topic]');if(tp){TOPIC=tp.dataset.topic;lastQ='';renderSearch();return}
  const tt=t.closest('#toTopics');if(tt){e.preventDefault();lastQ='';TOPIC=null;renderSearch();scrollTo(0,0);return}
