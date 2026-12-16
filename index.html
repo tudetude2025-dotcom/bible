@@ -114,12 +114,17 @@ textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:8px 
 footer{max-width:1240px;margin:auto;padding:0 16px 32px;color:var(--mute);font-size:13px}
 .wide{grid-column:1/-1}
 @media(prefers-reduced-motion:no-preference){.v{transition:background .15s}}
+#main.flipping{perspective:1600px;overflow:clip}
+.flipN{transform-origin:left center;animation:pgN .6s cubic-bezier(.2,.7,.3,1)}
+.flipP{transform-origin:right center;animation:pgP .6s cubic-bezier(.2,.7,.3,1)}
+@keyframes pgN{0%{transform:rotateY(-75deg);opacity:.2;box-shadow:-30px 0 40px rgba(0,0,0,.25)}60%{opacity:1}100%{transform:none;box-shadow:none}}
+@keyframes pgP{0%{transform:rotateY(75deg);opacity:.2;box-shadow:30px 0 40px rgba(0,0,0,.25)}60%{opacity:1}100%{transform:none;box-shadow:none}}
 </style>
 </head>
 <body>
 <header>
  <div class="top">
-  <div><h1>나의 성경</h1><p class="sub">개역개정 · 통독 · 매일 큐티 · 마음 말씀 · 구절 해설 · 히브리어/헬라어 원문</p></div>
+  <div><h1>나의 성경</h1></div>
   <form class="bar" id="go">
    <button type="button" class="btn" id="pkOpen">목차</button><select id="selB" aria-label="책"></select>
    <select id="selC" aria-label="장"></select>
@@ -127,7 +132,7 @@ footer{max-width:1240px;margin:auto;padding:0 16px 32px;color:var(--mute);font-s
    <button class="btn" type="submit">찾기</button>
   </form>
  </div>
- <nav><a href="#read" id="t-read">읽기</a><a href="#qt" id="t-qt">큐티</a><a href="#tongdok" id="t-tongdok">통독</a><a href="#search" id="t-search">마음 말씀</a><a href="#sermon" id="t-sermon">설교 요약</a><a href="#saved" id="t-saved">메모 · 저장</a><a href="#admin" id="t-admin" class="adm" title="관리자" aria-label="관리자">⚙ 관리</a></nav>
+ <nav><a href="#read" id="t-read">읽기</a><a href="#qt" id="t-qt">큐티</a><a href="#tongdok" id="t-tongdok">통독 현황</a><a href="#search" id="t-search">상황별 말씀</a><a href="#sermon" id="t-sermon">설교 요약</a><a href="#saved" id="t-saved">메모 · 저장</a><a href="#admin" id="t-admin" class="adm" title="관리자" aria-label="관리자">⚙ 관리</a></nav>
 </header>
 <main id="main">
  <div class="wide"><p>성경 본문을 불러오는 중이에요… <span id="pct"></span></p><div class="load"><i id="bar"></i></div></div>
@@ -276,7 +281,8 @@ function renderRead(){
   if(litKey===LK)litMsg('한국어 직역을 받는 중이에요…');else if(got>=tot)litMsg('한국어 직역이 들어 있어요.','직역 다시 받기');else if(!litTried[LK]){litTried[LK]=1;litRun(pos.b,pos.c)}else litMsg('한국어 직역이 아직 없어요.','직역 받기')}
 }
 
-function move(d){let {b,c}=pos;c+=d;if(c<0){b=(b+65)%66;c=B[b].c.length-1}else if(c>=B[b].c.length){b=(b+1)%66;c=0}pos={b,c};renderRead();scrollTo(0,0)}
+function move(d){let {b,c}=pos;c+=d;if(c<0){b=(b+65)%66;c=B[b].c.length-1}else if(c>=B[b].c.length){b=(b+1)%66;c=0}pos={b,c};renderRead();scrollTo(0,0);flip(d)}
+function flip(d){const sec=$('#main section');if(!sec||matchMedia('(prefers-reduced-motion: reduce)').matches)return;sec.classList.remove('flipN','flipP');void sec.offsetWidth;sec.classList.add(d>0?'flipN':'flipP');$('#main').classList.add('flipping');setTimeout(()=>{sec.classList.remove('flipN','flipP');$('#main').classList.remove('flipping')},700)}
 
 function selText(){const ch=B[pos.b].c[pos.c];const ns=[...sel].sort((a,b)=>a-b);
  return ns.map(n=>`${n} ${ch[n-1]}`).join('\n')+`\n— ${ref(pos.b,pos.c,ns.length>1?ns[0]+'-'+ns.at(-1):ns[0])} (개역개정)`}
@@ -325,7 +331,7 @@ function aiToast(m){const t=$('#toast');t.textContent=m;t.style.display='block';
 function keyMsg(st,m){m=m||'';if(/API_KEY_INVALID|API key not valid|PERMISSION_DENIED/i.test(m)||st===401||st===403)return 'Gemini 키가 맞지 않아요. ‘AI 설정’에서 키를 다시 넣어 주세요.';if(st===503)return '지금 Google 서버가 붐벼요. 잠시 뒤 다시 눌러 주세요.';if(st===429)return '오늘 무료 사용량을 다 썼거나 요청이 너무 잦아요. 잠시 뒤나 내일 다시 해 주세요.';return 'AI 요청이 실패했어요'+(st?' ('+st+')':'')+'. '+m.slice(0,120)}
 const PROXY='https://bible.tudetude2023.workers.dev';
 function keyAI(){const k=PROXY?'':keyGet();if(!k&&!PROXY)return null;
- async function once(model,prompt,o){const r=await fetch((k?'https://generativelanguage.googleapis.com':PROXY)+'/v1beta/models/'+model+':streamGenerateContent?alt=sse',{method:'POST',signal:o.signal,headers:k?{'content-type':'application/json','x-goog-api-key':k}:{'content-type':'application/json'},
+ async function once(model,prompt,o){const r=await fetch((k?'https://generativelanguage.googleapis.com/v1beta/models/'+model+':streamGenerateContent?alt=sse':/\/api\//.test(PROXY)?PROXY+'?m='+encodeURIComponent(model):PROXY+'/v1beta/models/'+model+':streamGenerateContent?alt=sse'),{method:'POST',signal:o.signal,headers:k?{'content-type':'application/json','x-goog-api-key':k}:{'content-type':'application/json'},
    body:JSON.stringify({contents:[{role:'user',parts:o.video?[o._plain?{file_data:{file_uri:o.video}}:{file_data:{file_uri:o.video},video_metadata:{fps:0.1}},{text:prompt}]:[{text:prompt}]}],generationConfig:Object.assign({maxOutputTokens:16384},o.video&&!o._plain?{mediaResolution:'MEDIA_RESOLUTION_LOW'}:{},/^gemini-3/.test(model)&&!o._nothink?{thinkingConfig:{thinkingLevel:'low'}}:{})})});
   if(!r.ok){let m='';try{m=(await r.json()).error?.message||''}catch(e){}const e=new Error(m);e.status=r.status;throw e}
   const rd=r.body.getReader(),dec=new TextDecoder();let buf='',text='';
@@ -470,7 +476,7 @@ function renderTD(){const all=tdStat(0,66),ot=tdStat(0,39),nt=tdStat(39,66);let 
   <div class="chs">${B[b].c.map((_,c)=>`<button class="${isRd(b,c)?'on':''}" data-rd="${b}.${c}" aria-pressed="${isRd(b,c)}">${c+1}</button>`).join('')}</div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;padding:4px 0"><button class="btn" data-rdall="${b}">${s.p===100?'모두 해제':'모두 읽음'}</button><button class="btn" data-go="${b}.${(B[b].c.findIndex((_,c)=>!isRd(b,c))+B[b].c.length)%B[b].c.length}.0">${s.p===100?'다시 읽기':'이어 읽기'}</button></div></details>`};
  const last=Object.entries(RD).sort((a,b)=>b[1]-a[1])[0];let next='';if(last){const [b,c]=last[0].split('.').map(Number);let nb=b,nc=c+1;if(nc>=B[nb].c.length){nb=(nb+1)%66;nc=0}next=`<p>마지막으로 읽은 곳: <b>${esc(ref(b,c))}장</b> · <a href="#read" data-go="${nb}.${nc}.0">다음 장 ${esc(ref(nb,nc))}장 읽기 →</a></p>`}
- $('#main').innerHTML=`<section class="wide" style="max-width:900px"><h2 style="font:700 32px/1.1 'Gowun Batang',serif;color:var(--wine2);margin:0 0 6px">성경 통독</h2>
+ $('#main').innerHTML=`<section class="wide" style="max-width:900px"><h2 style="font:700 32px/1.1 'Gowun Batang',serif;color:var(--wine2);margin:0 0 6px">통독 현황</h2>
  <p class="muted" style="margin:0">읽은 장을 체크하면 진도가 올라가요. 읽기 화면 아래 ‘이 장 읽음’ 버튼으로도 체크돼요. 완독한 책 ${doneBooks}/66권</p>
  <div class="tdtop">${k('전체 66권',all)}${k('구약 39권',ot)}${k('신약 27권',nt)}</div>${next}
  <h3 style="margin:22px 0 4px;color:var(--wine2)">구약</h3>${[...Array(39).keys()].map(book).join('')}
@@ -499,7 +505,7 @@ function renderSearch(){
    ${t.care?'<p class="muted" style="margin:0 0 8px">마음이 너무 무거울 땐 혼자 견디지 말고 가까운 사람이나 상담 전화(자살예방상담 109, 24시간)에 이야기해 보세요.</p>':''}
    ${t.p.map(pick).map(x=>`<div class="res"><a href="#read" data-go="${x.b}.${x.c}.${x.v}">${esc(x.label)}</a><button class="ex" data-ex="${esc(x.label)}">해설</button><p>${esc(x.t)}</p></div>`).join('')}</div>`).join('');
  const askBox=`<div class="ask"><b>지금 내 상황을 적으면 맞는 말씀을 골라 드려요</b><textarea id="askTx" placeholder="예: 시험을 망쳐서 자꾸 내가 쓸모없게 느껴져요"></textarea><button class="btn pri" id="askGo" style="margin-top:8px">말씀 찾기</button><div id="askOut"></div></div>`;
- $('#main').innerHTML=`<section class="wide">${H('마음 말씀')}<p class="muted" style="margin:0 0 6px">상황을 고르면 위로가 되는 말씀이 나와요 (${TOPICS.length}가지)</p>${chips}${card}${askBox}</section>`;
+ $('#main').innerHTML=`<section class="wide">${H('상황별 말씀')}<p class="muted" style="margin:0 0 6px">상황을 고르면 위로가 되는 말씀이 나와요 (${TOPICS.length}가지)</p>${chips}${card}${askBox}</section>`;
  if(T.length)$('#tcard').scrollIntoView({block:'start'});
 }
 
