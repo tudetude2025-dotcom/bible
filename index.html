@@ -189,6 +189,7 @@ section h2,.chead h2,.qtref{font-family:"Noto Sans KR",sans-serif!important;font
 .vsel.on{border-color:var(--acc,#6a3df0);color:var(--acc,#6a3df0);font-weight:700;background:var(--accs,#efe9ff)}
 .v .par{display:block;margin:6px 0 2px;padding-left:10px;border-left:3px solid var(--accs,#e5dcff);color:var(--muted,#666);font-size:.92em;line-height:1.7}.v .par i{font-style:normal;font-size:12px;font-weight:700;color:var(--acc,#6a3df0);margin-right:4px}
 .tb.vbtn{font-weight:700;color:var(--acc,#6a3df0)}
+.bgbox{background:var(--soft,#f4f4f6);border-radius:16px;padding:16px 18px;line-height:1.8;font-size:16px;margin:4px 0 18px}.bgbox .bgh{display:block;color:var(--acc,#6a3df0);font-size:14px;margin-top:10px}.bgbox .bgh:first-child{margin-top:0}
 </style>
 </head>
 <body>
@@ -584,6 +585,20 @@ async function faithAsk(q){const box=$('#faithOut');box.innerHTML='<p class="mut
  try{await AI(prompt,{signal:fAbort.signal,modelTier:'default',onText:({text})=>{out=text;box.innerHTML='<div class="res" style="line-height:1.75">'+faithFmt(text)+'</div>'}});
   if(out.trim()){const L=fGet();L.unshift({q,a:out,u:Date.now()});fSet(L);box.innerHTML='<div class="res" style="line-height:1.75">'+faithFmt(out)+'</div><p class="muted">AI가 쓴 답이에요. 중요한 결정은 말씀과 목회자 상담으로 꼭 확인하세요. 아래 \'내가 물어본 질문\'에 저장했어요.</p>';$('#faithTx').value=''}}
  catch(e){if(e?.name==='AbortError')return;box.innerHTML='<p class="muted">'+(e?.code==='rate_limited'?'요청이 많아요. 잠시 뒤 다시 해 주세요.':'답을 받지 못했어요. 다시 해 주세요.')+'</p>'}}
+function bgKey(q){return 'bible.bg.'+q.b+'.'+q.c+'.'+q.v1+'-'+q.v2}
+function bgFmt(t){return refLink(t).replace(/\[([^\]\n]{1,20})\]/g,'<b class="bgh">$1</b>').replace(/\n+/g,'<br>')}
+let bgAb=null,bgCur='';
+function bgHtml(q,label){const k=bgKey(q),c=store.get(k,null);if(c)return `<div class="bgbox" id="bgBox">${bgFmt(c)}<div style="margin-top:8px"><button class="tb" data-bgre="1">다시 받기</button></div></div>`;
+ setTimeout(()=>bgRun(q,label),50);return `<div class="bgbox" id="bgBox"><p class="muted">배경 설명을 준비하는 중이에요…</p></div>`}
+async function bgRun(q,label,force){const k=bgKey(q);if(bgCur===k&&!force)return;bgCur=k;await aiLoad();const box=$('#bgBox');if(!box)return;if(!AI){box.innerHTML='<p class="muted">'+NOAI+'</p>';bgCur='';return}
+ bgAb?.abort();bgAb=new AbortController();
+ const ch=B[q.b].c[q.c],txt=ch.slice(q.v1-1,q.v2).map((t,i)=>(q.v1+i)+' '+t).join('\n');
+ const prompt=`당신은 성경 배경을 쉽게 풀어 주는 신학 교수입니다. 성도가 큐티 본문을 읽기 전에 알아 두면 이해가 쉬워지는 배경을 알려 주세요.\n본문(개역개정): ${label}\n${txt}\n\n마크다운 기호(#, *, **) 없이 평문 한국어로, 아래 소제목을 대괄호로 붙여 쓰세요. 전체 600~900자. 본문 내용을 미리 해설하거나 적용하지 말고, 읽기 전 배경만 알려 주세요.\n[시대 상황] 언제, 어디서, 어떤 역사·정치·종교 상황이었는지\n[누가 누구에게] 저자(또는 말하는 사람)와 처음 듣거나 읽은 사람들, 그들의 형편\n[앞뒤 흐름] 이 본문 바로 앞까지 무슨 일이 있었는지, 책 전체에서 어디쯤인지\n[알아 두면 좋은 말과 문화] 낯선 단어·지명·인물·풍습 2~4개를 짧게\n[읽을 때 눈여겨볼 점] 본문을 읽으며 찾아볼 것 1~2가지(질문 형태)\n확실하지 않은 것은 단정하지 마세요. 관련 구절은 개역개정 약어와 장:절로 쓰세요.`;
+ let out='';
+ try{await AI(prompt,{signal:bgAb.signal,modelTier:'default',onText:({text})=>{out=text;const b=$('#bgBox');if(b&&bgCur===k)b.innerHTML=bgFmt(text)}});
+  if(out.trim()&&bgCur===k){store.set(k,out);const b=$('#bgBox');if(b)b.innerHTML=bgFmt(out)+'<div style="margin-top:8px"><button class="tb" data-bgre="1">다시 받기</button></div>'}}
+ catch(e){if(e?.name==='AbortError')return;const b=$('#bgBox');if(b)b.innerHTML='<p class="muted">배경 설명을 받지 못했어요.</p><button class="tb" data-bgre="1">다시 받기</button>'}
+ finally{if(bgCur===k)bgCur=''}}
 const QPLAN=[['막',1,16],['시',1,20],['창',1,25],['빌',1,4],['룻',1,4],['요',1,21],['시',21,41],['약',1,5],['삼상',1,17],['엡',1,6],['욘',1,4],['벧전',1,5],['시',42,72],['행',1,12]];
 let QP=null;function qplan(){if(QP)return QP;QP=[];for(const [a,c1,c2] of QPLAN){const b=AB.indexOf(a);for(let c=c1-1;c<c2;c++){const n=B[b].c[c].length,k=Math.ceil(n/16),sz=Math.ceil(n/k);for(let i=0;i<k;i++)QP.push({b,c,v1:i*sz+1,v2:Math.min(n,(i+1)*sz)})}}return QP}
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -601,8 +616,9 @@ function renderQT(){
  <div class="qtnav"><button class="btn" id="qPrev">← 어제</button><button class="btn" id="qToday">오늘</button><button class="btn" id="qNext">내일 →</button><span class="muted">${y}년 ${m}월 ${d}일 (${wd})${ds===today?' · 오늘':''}</span></div>
  <div class="qtref">${esc(label)}</div><p class="muted" style="margin:0 0 14px">${q.odb?'오늘의 양식 본문으로 큐티해요':'매일 큐티 · 마가복음부터 시편, 창세기, 요한복음 등을 하루 10~16절씩 읽어요'}</p>
  <h3>1. 마음 열기</h3><p class="hint">“주님, 오늘 이 말씀으로 제게 말씀해 주세요. 제 눈을 열어 주의 법의 놀라운 것을 보게 하소서.” (시 119:18)</p>
+ <h3>읽기 전에 알아 두기</h3><p class="hint">본문이 쓰인 시대 상황과 앞뒤 흐름이에요. 먼저 읽고 본문으로 들어가면 이해가 쉬워요.</p>${bgHtml(q,label)}
  <h3>2. 본문 읽기</h3><p class="hint">천천히 두 번 읽어요. 마음에 남는 절을 눌러 두면 해설을 볼 수 있어요.</p>
- ${penBar()}<div class="qtbox text">${vs}</div>${(()=>{const od=ds===today?ODB:store.get('bible.odb.'+ds,null);return od&&(od.title||od.body)?`<h3>오늘의 묵상</h3><p class="hint">오늘의 양식 묵상글이에요. 본문을 먼저 읽고 펼쳐 보세요.</p>`+odbHtml(od):''})()}
+ ${penBar()}<div class="qtbox text">${vs}</div>
  <div class="acts" id="acts"><span id="selN"></span><span class="hcs" aria-label="형광펜"><button class="hc" data-hc="y" style="background:#ffe066" aria-label="노랑"></button><button class="hc" data-hc="g" style="background:#8ce99a" aria-label="초록"></button><button class="hc" data-hc="b" style="background:#74c0fc" aria-label="파랑"></button><button class="hc" data-hc="p" style="background:#faa2c1" aria-label="분홍"></button><button class="hc" data-hc="v" style="background:#b197fc" aria-label="보라"></button><button class="hc x" data-hc="" aria-label="형광펜 지우기">지우기</button></span><button class="btn" id="aMemo">메모</button><button class="btn" id="aSave">저장</button><button class="btn" id="aCopy">복사</button><button class="btn" id="aEx">해설</button><button class="btn" id="aClr">선택 해제</button></div>
  <h3>3. 연구 도움</h3><p class="hint">본문 배경, 흐름, 핵심 원어 단어, 함께 읽을 구절, 묵상 질문을 정리해 드려요. 먼저 스스로 관찰해 본 뒤에 열어 보세요.</p>
  <button class="btn pri" id="qStudy">연구 도움 ${N.study?'다시 ':''}받기</button><div class="qtbox study" id="qStudyOut" style="margin-top:10px;${N.study?'':'display:none'}">${esc(N.study||'')}</div>
@@ -854,7 +870,7 @@ document.addEventListener('click',async e=>{const t=e.target;if(t.closest?.('#ve
  if(t.id==='shX'){shAbort?.abort();$('#sheet').classList.remove('show');return}
  if(t.dataset?.ex){const x=parseSpan(t.dataset.ex);if(x)explain(x);return}
  if(t.id==='aEx'){const ns=[...sel].sort((a,b)=>a-b);const x=parseSpan(AB[pos.b]+' '+(pos.c+1)+':'+ns[0]+(ns.length>1?'-'+ns.at(-1):''));if(x)explain(x);return}
- if(t.id==='faithGo'){const v=$('#faithTx').value.trim();if(v)faithAsk(v);return}if(t.dataset?.fdel!=null){const L=fGet();L.splice(+t.dataset.fdel,1);fSet(L);renderSearch();$('#faithBox')?.scrollIntoView({block:'start'});return}if(t.id==='askGo'){const v=$('#askTx').value.trim();if(v)askSituation(v);return}
+ if(t.dataset?.bgre){const ds=qDay||ymd(new Date()),q=qFor(ds);const lb=B[q.b].n+' '+(q.c+1)+':'+q.v1+'-'+q.v2;$('#bgBox').innerHTML='<p class="muted">다시 받는 중이에요…</p>';bgRun(q,lb,true);return}if(t.id==='faithGo'){const v=$('#faithTx').value.trim();if(v)faithAsk(v);return}if(t.dataset?.fdel!=null){const L=fGet();L.splice(+t.dataset.fdel,1);fSet(L);renderSearch();$('#faithBox')?.scrollIntoView({block:'start'});return}if(t.id==='askGo'){const v=$('#askTx').value.trim();if(v)askSituation(v);return}
  const tp=t.closest('[data-topic]');if(tp){TOPIC=tp.dataset.topic;lastQ='';renderSearch();return}
  const tt=t.closest('#toTopics');if(tt){e.preventDefault();lastQ='';TOPIC=null;renderSearch();scrollTo(0,0);return}
  if(t.id==='prev')return move(-1);if(t.id==='next')return move(1);
