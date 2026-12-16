@@ -21,6 +21,10 @@ jobs:
           // 더글로벌처치 유튜브 새 영상을 sermons.json에 넣고, GEMINI_API_KEY가 있으면 자동 요약까지 해요.
           // GitHub Actions(.github/workflows/update-sermons.yml)가 6시간마다 실행해요.
           import fs from 'node:fs';
+          const LOG = [];
+          const _log = console.log;
+          console.log = (...a) => { LOG.push(a.join(' ')); _log(...a); };
+          const saveStatus = (ok) => fs.writeFileSync('sermons-status.json', JSON.stringify({ ok, at: new Date().toISOString(), log: LOG.slice(-60) }, null, 1));
 
           const CHANNEL_URL = process.env.CHANNEL_URL || 'https://www.youtube.com/@obcbroadcastmission9899';
           const FILE = 'sermons.json';
@@ -36,17 +40,25 @@ jobs:
 
           async function channelId() {
             if (process.env.CHANNEL_ID) return process.env.CHANNEL_ID;
-            const html = await (await fetch(CHANNEL_URL, { headers: UA })).text();
+            const res = await fetch(CHANNEL_URL, { headers: UA });
+            const html = await res.text();
+            console.log(`채널 페이지 ${res.status} (${html.length}자)`);
             const m = html.match(/"(?:externalId|channelId)":"(UC[\w-]{22})"/) || html.match(/channel\/(UC[\w-]{22})/);
             if (!m) throw new Error('채널 ID를 찾지 못했어요');
             return m[1];
           }
 
           async function latestVideos() {
-            const url = process.env.RSS_URL || `https://www.youtube.com/feeds/videos.xml?channel_id=${await channelId()}`;
-            const res = await fetch(url, { headers: UA });
-            const xml = await res.text();
-            console.log(`RSS 응답 ${res.status} (${xml.length}자)`);
+            let xml = '';
+            const cid = process.env.RSS_URL ? '' : await channelId();
+            if (cid) console.log('채널 ID:', cid);
+            const urls = process.env.RSS_URL ? [process.env.RSS_URL] : [`https://www.youtube.com/feeds/videos.xml?channel_id=${cid}`, `https://www.youtube.com/feeds/videos.xml?playlist_id=UU${cid.slice(2)}`];
+            for (const url of urls) {
+              const res = await fetch(url, { headers: UA });
+              xml = await res.text();
+              console.log(`RSS 응답 ${res.status} (${xml.length}자) ${url.split('?')[1]}`);
+              if (xml.includes('<entry>')) break;
+            }
             return [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map(([, e]) => {
               const g = (re) => (e.match(re) || [])[1] || '';
               const id = g(/<yt:videoId>([^<]+)<\/yt:videoId>/);
@@ -70,18 +82,36 @@ jobs:
               try {
                 const html = await (await fetch(`${CHANNEL_URL}/${tab}?hl=ko&gl=KR`, { headers: UA })).text();
                 const m = html.match(/var ytInitialData = (\{[\s\S]*?\});<\/script>/) || html.match(/ytInitialData"\]\s*=\s*(\{[\s\S]*?\});/);
-                if (!m) { console.log(`  ${tab}: 페이지에서 목록을 못 찾음 (${html.length}자)`); continue; }
+                if (!m) {
+                  console.log(`  ${tab}: ytInitialData 없음 (${html.length}자) 앞부분: ${html.slice(0, 120).replace(/\s+/g, ' ')}`);
+                  const ids = [...new Set([...html.matchAll(/"videoId":"([\w-]{11})"/g)].map((x) => x[1]))];
+                  for (const id of ids.slice(0, 30)) out.push({ id, title: '', published: '', url: `https://www.youtube.com/watch?v=${id}`, short: false });
+                  continue;
+                }
                 const walk = (o) => {
                   if (!o || typeof o !== 'object') return;
-                  const v = o.videoRenderer || o.lockupViewModel;
-                  if (o.videoRenderer && v.videoId) {
+                  const v = o.videoRenderer;
+                  if (v?.videoId) {
                     out.push({ id: v.videoId, title: v.title?.runs?.map((r) => r.text).join('') || v.title?.simpleText || '', published: relDate(v.publishedTimeText?.simpleText), rel: true, url: `https://www.youtube.com/watch?v=${v.videoId}`, short: false });
+                    return;
+                  }
+                  const l = o.lockupViewModel;
+                  if (l?.contentId && /VIDEO/.test(l.contentType || 'VIDEO')) {
+                    const md = l.metadata?.lockupMetadataViewModel;
+                    const parts = (md?.metadata?.contentMetadataViewModel?.metadataRows || []).flatMap((r) => r.metadataParts || []).map((p) => p.text?.content || '');
+                    out.push({ id: l.contentId, title: md?.title?.content || '', published: relDate(parts.find((t) => /전|ago/.test(t))), rel: true, url: `https://www.youtube.com/watch?v=${l.contentId}`, short: false });
                     return;
                   }
                   for (const k in o) walk(o[k]);
                 };
+                const before = out.length;
                 walk(JSON.parse(m[1]));
-                console.log(`  ${tab}: ${out.length}개`);
+                if (out.length === before) {
+                  const ids = [...new Set([...html.matchAll(/"(?:videoId|contentId)":"([\w-]{11})"/g)].map((x) => x[1]))];
+                  console.log(`  ${tab}: 구조에서 못 찾아 ID만 ${ids.length}개 찾음`);
+                  for (const id of ids.slice(0, 30)) out.push({ id, title: '', published: '', url: `https://www.youtube.com/watch?v=${id}`, short: false });
+                }
+                console.log(`  ${tab}: 누적 ${out.length}개`);
               } catch (e) { console.log(`  ${tab} 실패:`, e.message); }
             }
             const seen = new Set();
@@ -128,9 +158,9 @@ jobs:
           try { vids = await latestVideos(); } catch (e) { console.log('RSS 실패:', e.message); }
           console.log(`RSS에서 영상 ${vids.length}개`);
           if (!vids.length) vids = await pageVideos();
-          if (!vids.length) { console.log('영상 목록을 하나도 못 가져왔어요.'); process.exit(1); }
+          if (!vids.length) { console.log('영상 목록을 하나도 못 가져왔어요.'); saveStatus(false); process.exit(0); }
           console.log(`영상 ${vids.length}개 확인`);
-          for (const v of vids) if (!byId.has(v.id)) byId.set(v.id, v); else { const o = byId.get(v.id); o.title = v.title; if (!o.published || (v.published && !v.rel)) o.published = v.published || o.published; }
+          for (const v of vids) if (!byId.has(v.id)) byId.set(v.id, v); else { const o = byId.get(v.id); if (v.title) o.title = v.title; if (!o.published || (v.published && !v.rel)) o.published = v.published || o.published; }
           const list = [...byId.values()].sort((a, b) => (b.published || '').localeCompare(a.published || '')).slice(0, KEEP);
 
           let done = 0;
@@ -142,7 +172,7 @@ jobs:
               console.log(`요약: ${v.title}`);
               try {
                 const s = await summarize(v.url);
-                if (!s || /^\[설교 아님\]/.test(s)) v.skip = true; else { v.summary = s; v.summarized = new Date().toISOString(); }
+                if (!s || /^\[설교 아님\]/.test(s)) v.skip = true; else { v.summary = s; v.summarized = new Date().toISOString(); if (!v.title) v.title = (s.match(/\[제목\]\s*([^\n\[]+)/) || [])[1]?.trim() || '설교'; }
               } catch (e) { v.tries = (v.tries || 0) + 1; console.log('  실패:', e.message); }
               done++;
             }
@@ -151,6 +181,7 @@ jobs:
           const out = JSON.stringify(list, null, 1);
           if (!fs.existsSync(FILE) || fs.readFileSync(FILE, 'utf8') !== out) { fs.writeFileSync(FILE, out); console.log('sermons.json 저장'); }
           else console.log('바뀐 것 없음');
+          saveStatus(true);
           JS_END
           node /tmp/update-sermons.mjs
         env:
@@ -159,6 +190,5 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add sermons.json
+          git add sermons.json sermons-status.json
           git diff --cached --quiet || (git commit -m "설교 목록 업데이트" && git push)
-
