@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>나의 성경</title>
-<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#6b1d2a"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#ffffff"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="claude:search" content="개역개정 성경 전체를 책과 장으로 골라 읽고, 단어나 장절로 검색하고, 우울·불안 같은 마음 상태를 넣으면 위로가 되는 말씀을 골라 보여 주고, 마음에 드는 구절을 저장하거나 절마다 메모를 달고 형광펜으로 칠하는 성경 읽기 사이트입니다. 통독 메뉴에서 읽은 장을 체크하면 전체·구약·신약 진도율이 퍼센트로 나옵니다. 일부 본문은 히브리어·헬라어 원문과 나란히 보고, 원어 단어를 누르면 뜻과 스트롱 번호가 나옵니다. 책 이름·약어·초성으로 장절을 빠르게 찾는 목차도 있습니다. 성경 앱, 온라인 성경, 구절마다 주석서 같은 해설을 받고, 날마다 바뀌는 본문으로 관찰·묵상·적용·기도 양식의 큐티를 쓸 수 있습니다. 원어 대조 성경, 묵상 앱과 비슷합니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;600;800&family=Noto+Serif+Hebrew:wght@400;600&family=Noto+Serif:wght@400;600&display=swap" rel="stylesheet">
@@ -136,6 +136,47 @@ footer{max-width:1240px;margin:auto;padding:0 16px 32px;color:var(--mute);font-s
 .chs button.part{box-shadow:inset 0 -4px 0 var(--teal)}
 a.rlink{color:var(--teal);font-weight:600;text-decoration:underline}
 .syncb{background:var(--soft);border-radius:14px;padding:14px 16px;margin:0 0 18px}.syncb input{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg)}
+
+/* ===== 새 디자인: 흰 배경·보라 강조·둥근 회색 카드·떠 있는 아래 메뉴 ===== */
+:root{--acc:light-dark(#6a3df0,#a48bff);--accs:light-dark(#efe9ff,#2a2340);--wine:var(--acc);--wine2:var(--ink);--teal:var(--acc);--soft:light-dark(#f3f3f6,#1c1c22);--line:light-dark(#e9e9ee,#2b2b33);--bg:light-dark(#ffffff,#101014)}
+header{background:var(--bg);color:var(--ink);border-bottom:1px solid var(--line)}
+.top{padding:14px 16px 10px;align-items:center}
+h1{font:800 26px/1.1 "Noto Sans KR",sans-serif;letter-spacing:-.02em}
+header .btn{background:var(--soft);color:var(--ink);border-radius:999px}
+.bar select,.bar input{background:var(--soft);color:var(--ink);border-radius:999px;min-height:42px}
+nav{padding:0 12px;gap:0;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+nav a{color:var(--ink);opacity:1;font-weight:500;border-radius:0;padding:12px 14px;position:relative;background:none!important}
+nav a.on{color:var(--acc)!important;font-weight:800}
+nav a.on::after{content:'';position:absolute;left:10px;right:10px;bottom:0;height:3px;border-radius:3px;background:var(--acc)}
+nav a.adm{opacity:.55}
+section h2,.chead h2,.qtref{font-family:"Noto Sans KR",sans-serif!important;font-weight:800!important;letter-spacing:-.02em;color:var(--ink)!important}
+.chead h2{font-size:clamp(26px,4vw,38px)!important}
+.res,.daily,.syncb,.ask,#tcard,.qtbox,.tdk,.tdb{background:var(--soft)!important;border:0!important;border-radius:20px!important}
+.res{padding:14px 16px!important;margin:0 0 10px!important}
+.daily{border-left:0!important;padding:18px 44px 16px 20px}
+.daily .dl{color:var(--acc)}
+.btn{border-radius:999px}.btn.pri{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.mode button{border-color:var(--line)}.mode button.on,.chips .btn.pri{background:var(--ink)!important;color:var(--bg)!important;border-color:var(--ink)!important}
+.tb.on{background:var(--acc);border-color:var(--acc)}
+.books button{border-radius:999px;padding:6px 10px}.books button.on{background:var(--ink);color:var(--bg)}
+.orig-tag,.chead .orig-tag{background:var(--accs)!important;color:var(--acc)!important}
+.oa,.say{border-color:var(--acc);color:var(--acc)}
+.lit{background:var(--accs);border-left-color:var(--acc)}
+#lex,#sheet>div,.pk{border-radius:22px!important}
+.arr{background:color-mix(in srgb,var(--ink) 55%,transparent)}
+/* 아래 메뉴 */
+#bnav{display:none}
+.text .v.rd>.n{position:relative}.text .v.rd>.n::after{position:absolute;left:100%;top:-3px;margin-left:0}
+@media(max-width:860px){
+ #bnav{display:flex;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:50;gap:2px;padding:6px;border-radius:999px;
+  background:color-mix(in srgb,var(--bg) 72%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);box-shadow:0 8px 28px rgba(0,0,0,.18);border:1px solid color-mix(in srgb,var(--line) 80%,transparent);width:min(440px,calc(100vw - 24px));justify-content:space-between}
+ #bnav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 4px;border-radius:999px;color:var(--ink);text-decoration:none;font-size:11px;font-weight:600}
+ #bnav a svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+ #bnav a.on{background:var(--accs);color:var(--acc)}
+ main{padding-bottom:120px}
+ .arr{bottom:calc(92px + env(safe-area-inset-bottom))!important}
+ #toast,.toast{bottom:96px!important}
+}
 </style>
 </head>
 <body>
@@ -772,5 +813,6 @@ document.addEventListener('touchstart',e=>{if(!isR()||e.touches.length!==1||wind
 document.addEventListener('touchend',e=>{if(!ok)return;ok=false;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Date.now()-st>800)return;if(Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*0.6)return;if(String(getSelection()).length)return;window.__mv&&window.__mv(dx<0?1:-1)},{passive:true});
 }</script>
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+<div id="bnav" role="navigation" aria-label="아래 메뉴"><a href="#read" data-bn="read"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5A2.5 2.5 0 0 1 4 20.5z"/></svg>읽기</a><a href="#qt" data-bn="qt"><svg viewBox="0 0 24 24"><path d="M4 9h13v5a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3v3M12 3v3"/></svg>큐티</a><a href="#search" data-bn="search"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>말씀</a><a href="#tongdok" data-bn="tongdok"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>통독</a><a href="#sermon" data-bn="sermon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></svg>설교</a></div><script>{const f=()=>{const h=(location.hash||'#read').slice(1);document.querySelectorAll('#bnav a').forEach(a=>a.classList.toggle('on',a.dataset.bn===h))};addEventListener('hashchange',f);f()}</script>
 </body>
 </html>
