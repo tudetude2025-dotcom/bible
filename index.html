@@ -114,7 +114,7 @@ footer{max-width:1240px;margin:auto;padding:0 16px 32px;color:var(--mute);font-s
  <div class="top">
   <div><h1>나의 성경</h1><p class="sub">개역개정 · 통독 · 매일 큐티 · 마음 말씀 · 구절 해설 · 히브리어/헬라어 원문</p></div>
   <form class="bar" id="go">
-   <button type="button" class="btn" id="pkOpen">목차</button><button type="button" class="btn" id="aiSet" title="AI 해설에 쓸 API 키 설정">AI 설정</button><select id="selB" aria-label="책"></select>
+   <button type="button" class="btn" id="pkOpen">목차</button><select id="selB" aria-label="책"></select>
    <select id="selC" aria-label="장"></select>
    <input id="q" type="search" placeholder="단어 또는 장절 (예: 은혜, 요 3:16)" aria-label="검색">
    <button class="btn" type="submit">찾기</button>
@@ -127,24 +127,11 @@ footer{max-width:1240px;margin:auto;padding:0 16px 32px;color:var(--mute);font-s
 </main>
 <div class="lex" id="lex" role="dialog" aria-live="polite"></div>
 <div class="toast" id="toast"></div>
-<dialog id="aiDlg" style="max-width:520px;width:calc(100% - 32px);border:0;border-radius:14px;padding:20px;background:var(--bg);color:var(--ink)">
- <form method="dialog">
-  <h3 style="margin:0 0 8px;font:700 20px 'Gowun Batang',serif">AI 설정</h3>
-  <p class="muted" style="margin:0 0 12px;line-height:1.6">구절 해설, 큐티 연구 도움, 내 상황 말씀 추천에 쓸 Google Gemini API 키(무료)를 넣어 주세요. 키는 aistudio.google.com에서 받을 수 있어요. 키는 <b>이 브라우저에만</b> 저장되고, 사이트 파일이나 다른 사람에게는 가지 않아요. 학교처럼 여러 사람이 쓰는 컴퓨터에서는 다 쓴 뒤 '키 지우기'를 눌러 주세요.</p>
-  <input id="aiKey" type="password" autocomplete="off" placeholder="Gemini API 키 붙여 넣기" style="width:100%;min-height:44px;font-size:16px;border-radius:10px;border:1px solid #ccc;padding:0 12px;box-sizing:border-box">
-  <p id="aiState" class="muted" style="margin:8px 0 14px"></p>
-  <div style="display:flex;gap:8px;flex-wrap:wrap">
-   <button type="button" class="btn" id="aiSave">저장</button>
-   <button type="button" class="btn" id="aiDel">키 지우기</button>
-   <button class="btn" value="close">닫기</button>
-  </div>
- </form>
-</dialog>
 <div class="pk" id="pk" role="dialog" aria-label="성경 목차"><div class="pkh"><b>성경 목차</b><button id="pkX" aria-label="닫기">×</button></div>
 <div class="pkin"><input id="pkQ" type="search" placeholder="책 이름, 약어, 초성 (예: ㅇㄹㅁㅇ 4 3, 렘4:3)" autocomplete="off"><button class="btn pri" id="pkGo">이동</button></div>
 <div class="pkcols"><div id="pkB"></div><div id="pkC"></div><div id="pkV"></div></div></div>
 <div class="sheet" id="sheet" role="dialog" aria-live="polite"><button class="x" id="shX" aria-label="닫기">×</button><h3 id="shT"></h3><div class="q" id="shQ"></div><div class="body" id="shB"></div></div>
-<footer>본문: 성경전서 개역개정판 © 재단법인 대한성서공회. 개인 학습용으로 사용하며, 공개 배포하려면 대한성서공회의 허락이 필요합니다. 원어 샘플: 히브리어 WLC, 헬라어 Westcott-Hort 1881 (퍼블릭 도메인).</footer>
+<footer><a href="#admin" style="color:inherit;float:right">관리자</a>본문: 성경전서 개역개정판 © 재단법인 대한성서공회. 개인 학습용으로 사용하며, 공개 배포하려면 대한성서공회의 허락이 필요합니다. 원어 샘플: 히브리어 WLC, 헬라어 Westcott-Hort 1881 (퍼블릭 도메인).</footer>
 <script>
 {
 const AB='창 출 레 민 신 수 삿 룻 삼상 삼하 왕상 왕하 대상 대하 스 느 에 욥 시 잠 전 아 사 렘 애 겔 단 호 욜 암 옵 욘 미 나 합 습 학 슥 말 마 막 눅 요 행 롬 고전 고후 갈 엡 빌 골 살전 살후 딤전 딤후 딛 몬 히 약 벧전 벧후 요일 요이 요삼 유 계'.split(' ');
@@ -273,11 +260,26 @@ function keyAI(){const k=keyGet();if(!k)return null;
  call.json=async(p,o)=>{const {text}=await call(p+'\n\n설명이나 ``` 없이 JSON 객체 하나만 출력하세요.',o);const m=text.match(/\{[\s\S]*\}/);return JSON.parse(m?m[0]:text)};
  call.gem=true;return call}
 let AI=null,AIp=null;function aiLoad(){if(AI)return Promise.resolve(AI);if(!AIp){try{AIp=Promise.resolve(window.claude?.use?.('sample')).then(x=>{AI=x||keyAI();if(!AI)AIp=null;return AI}).catch(()=>{AIp=null;AI=keyAI();return AI})}catch(e){AIp=null;AI=keyAI();return Promise.resolve(AI)}}return AIp}
-function aiDlgOpen(){const k=keyGet();$('#aiKey').value='';$('#aiState').textContent=window.claude?'지금은 Claude 안에서 열려 있어서 키 없이도 AI가 돼요.':k?'저장된 키가 있어요 (…'+k.slice(-4)+').':'저장된 키가 없어요.';$('#aiDlg').showModal()}
-function aiKeySave(){const v=$('#aiKey').value.trim();if(v.length<20||/\s/.test(v)){$('#aiState').textContent='Gemini 키 전체를 복사해서 붙여 넣어 주세요.';return}try{localStorage.setItem(AIKEY,v)}catch(e){}AI=null;AIp=null;gmi=0;$('#aiDlg').close();toast('키를 저장했어요')}
-function aiKeyDel(){try{localStorage.removeItem(AIKEY)}catch(e){}AI=null;AIp=null;$('#aiState').textContent='키를 지웠어요.';toast('키를 지웠어요')}
+const ADMIN_H='3b37ef6a1be31e06efd2f3cfa7e70d2b25d95efec97e5b71503a95e249d13250';
+async function sha(t){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('')}
+function admOk(){try{return sessionStorage.getItem('bible.admin')==='1'}catch(e){return false}}
+function aiState(){const k=keyGet();return window.claude?'지금은 Claude 안에서 열려 있어서 키 없이도 AI가 돼요.':k?'저장된 키가 있어요 (…'+k.slice(-4)+'). 이 브라우저에서 AI 기능이 켜져 있어요.':'저장된 키가 없어요. 이 브라우저에서는 AI 기능이 꺼져 있어요.'}
+function renderAdmin(){const H=`<h2 style="font:700 32px/1.1 'Gowun Batang',serif;color:var(--wine2);margin:0 0 8px">관리자</h2>`;
+ if(!admOk()){$('#main').innerHTML=`<section class="wide">${H}<div class="res" style="max-width:420px"><p class="muted">비밀번호를 넣어 주세요.</p><input id="admPw" type="password" inputmode="numeric" autocomplete="off" style="width:100%;min-height:44px;font-size:16px;border-radius:10px;border:1px solid #ccc;padding:0 12px;box-sizing:border-box"><button class="btn" id="admGo" style="margin-top:10px">들어가기</button><p id="admMsg" class="muted"></p></div></section>`;setTimeout(()=>$('#admPw')?.focus(),50);return}
+ const R='https://github.com/tudetude2025-dotcom/bible';
+ $('#main').innerHTML=`<section class="wide">${H}
+ <div class="res" style="max-width:640px"><h3 style="margin:0 0 6px">AI 설정</h3><p class="muted" style="line-height:1.6">구절 해설, 큐티 연구 도움, 설교 요약, 말씀 추천에 쓸 Google Gemini API 키(무료, aistudio.google.com)를 넣어 주세요. 키는 <b>이 브라우저에만</b> 저장돼요. 다른 컴퓨터나 휴대폰에서 쓰려면 거기서도 한 번 넣어야 해요. 학교처럼 여럿이 쓰는 컴퓨터에서는 다 쓴 뒤 ‘키 지우기’를 눌러 주세요.</p>
+ <input id="aiKey" type="password" autocomplete="off" placeholder="Gemini API 키 붙여 넣기" style="width:100%;min-height:44px;font-size:16px;border-radius:10px;border:1px solid #ccc;padding:0 12px;box-sizing:border-box">
+ <p id="aiState" class="muted" style="margin:8px 0 12px">${aiState()}</p>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="aiSave">저장</button><button class="btn" id="aiDel">키 지우기</button></div></div>
+ <div class="res" style="max-width:640px"><h3 style="margin:0 0 6px">설교 자동 업데이트</h3><p class="muted" style="line-height:1.6">6시간마다 교회 유튜브의 새 설교를 확인하고 요약해요. 요약에 쓰는 키는 GitHub 비밀 설정(GEMINI_API_KEY)에 따로 넣어요.</p>
+ <p><a href="${R}/actions/workflows/update-sermons.yml" target="_blank" rel="noopener" style="color:var(--teal)">지금 바로 실행 / 실행 기록 보기</a> · <a href="${R}/settings/secrets/actions" target="_blank" rel="noopener" style="color:var(--teal)">GitHub 키 설정</a> · <a href="${R}" target="_blank" rel="noopener" style="color:var(--teal)">저장소</a></p></div>
+ <button class="btn" id="admOut">관리자 나가기</button></section>`}
+async function admLogin(){const v=($('#admPw')?.value||'').trim();if(await sha(v)===ADMIN_H){try{sessionStorage.setItem('bible.admin','1')}catch(e){}renderAdmin()}else{$('#admMsg').textContent='비밀번호가 맞지 않아요.';$('#admPw').value=''}}
+function aiKeySave(){const v=$('#aiKey').value.trim();if(v.length<20||/\s/.test(v)){$('#aiState').textContent='Gemini 키 전체를 복사해서 붙여 넣어 주세요.';return}try{localStorage.setItem(AIKEY,v)}catch(e){}AI=null;AIp=null;gmi=0;$('#aiKey').value='';$('#aiState').textContent=aiState();toast('키를 저장했어요')}
+function aiKeyDel(){try{localStorage.removeItem(AIKEY)}catch(e){}AI=null;AIp=null;$('#aiState').textContent=aiState();toast('키를 지웠어요')}
 aiLoad();
-const NOAI='AI 기능을 쓰려면 위쪽 ‘AI 설정’ 버튼을 눌러 무료 Gemini 키를 넣어 주세요. (Claude 앱 안에서 이 사이트를 열면 키 없이도 돼요.)';
+const NOAI='AI 기능이 아직 켜지지 않았어요. 사이트 주인이 맨 아래 ‘관리자’ 페이지에서 AI 키를 넣어야 해요. (Claude 앱 안에서 이 사이트를 열면 키 없이도 돼요.)';
 let shAbort=null;
 async function explain(x){const sh=$('#sheet');$('#shT').textContent=x.label+' 해설';$('#shQ').textContent=x.t;$('#shB').textContent='해설을 쓰는 중이에요…';sh.classList.add('show');
  await aiLoad();if(!AI){$('#shB').textContent=NOAI;return}
@@ -467,7 +469,7 @@ function renderSaved(){
 function route(){if(!B.length)return;document.body.classList.toggle('pen',!!pen);const h=location.hash.slice(1)||'read';
  for(const t of ['read','qt','tongdok','search','saved','sermon'])$('#t-'+t).classList.toggle('on',t===h);
  $('#lex').classList.remove('show');
- if(h==='tongdok')renderTD();else if(h==='qt')renderQT();else if(h==='search')renderSearch();else if(h==='saved')renderSaved();else if(h==='sermon')renderSermon();else renderRead()}
+ if(h==='tongdok')renderTD();else if(h==='qt')renderQT();else if(h==='search')renderSearch();else if(h==='saved')renderSaved();else if(h==='sermon')renderSermon();else if(h==='admin')renderAdmin();else renderRead()}
 
 let pend=0;
 function goTo(b,c,v){pos={b,c};pend=v||0;if((location.hash||'#read')==='#read')route();else location.hash='read'}
@@ -475,7 +477,7 @@ function hl(){if(!pend)return;const v=pend;pend=0;const el=document.querySelecto
 
 function updActs(){const a=$('#acts');if(!a)return;a.classList.toggle('show',sel.size>0);$('#selN').textContent=sel.size+'절 선택'}
 
-addEventListener('hashchange',route);
+addEventListener('hashchange',route);document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='admPw')admLogin()});
 document.addEventListener('toggle',e=>{const b=e.target.dataset?.tdb;if(b!=null){e.target.open?tdOpen.add(+b):tdOpen.delete(+b)}},true);
 document.addEventListener('pointerdown',e=>{if(!pen)return;const kw=e.target.closest?.('.text .kw');if(!kw)return;painting='first';paint(kw);painting='drag';e.preventDefault()});
 document.addEventListener('pointermove',e=>{if(painting!=='drag')return;const el=document.elementFromPoint(e.clientX,e.clientY)?.closest?.('.text .kw');if(el)paint(el)});
@@ -510,7 +512,7 @@ document.addEventListener('click',async e=>{const t=e.target;
  const hf=t.closest('[data-hf]');if(hf){const c=hf.dataset.hf;document.querySelectorAll('[data-hrow]').forEach(r=>r.style.display=!c||r.dataset.hrow===c?'':'none');return}
  const hc=t.closest('[data-hc]');if(hc){const col=hc.dataset.hc;for(const n of sel){const k=key(pos.b,pos.c,n);if(col)HL[k]=col;else delete HL[k];const el=document.querySelector(`.v[data-v="${n}"]`);if(el){if(col)el.dataset.h=col;else el.removeAttribute('data-h')}}store.set('bible.hl',HL);
   sel.clear();document.querySelectorAll('.v.sel').forEach(x=>x.classList.remove('sel'));updActs();toast(col?'형광펜을 칠했어요':'형광펜을 지웠어요');return}
- if(t.id==='pkOpen'||t.id==='pkOpen2')return pkOpen();if(t.id==='aiSet')return aiDlgOpen();if(t.id==='smGo')return smRun();if(t.dataset?.sma){$('#smUrl').value=t.dataset.sma;scrollTo({top:0,behavior:'smooth'});return smRun()}if(t.dataset?.smac){const x=(AUTO||[]).find(z=>z.id===t.dataset.smac);if(x)navigator.clipboard?.writeText(x.title+'\n'+x.url+'\n\n'+x.summary).then(()=>toast('복사했어요'),()=>toast('복사하지 못했어요'));return}if(t.dataset?.smv){e.preventDefault();smOpen=smOpen===t.dataset.smv?null:t.dataset.smv;const el=document.querySelector(`[data-smb="${t.dataset.smv}"]`);if(el)el.style.display=smOpen?'block':'none';return}if(t.dataset?.smc){const x=smGet().find(z=>z.id===t.dataset.smc);if(x)navigator.clipboard?.writeText(x.title+'\n'+(x.url||'')+'\n\n'+x.sum).then(()=>toast('복사했어요'),()=>toast('복사하지 못했어요'));return}if(t.dataset?.smd){smSet(smGet().filter(z=>z.id!==t.dataset.smd));renderSermon();toast('삭제했어요');return}if(t.id==='aiSave')return aiKeySave();if(t.id==='aiDel')return aiKeyDel();if(t.id==='pkX')return pkClose();if(t.id==='pkGo')return pkGo();
+ if(t.id==='pkOpen'||t.id==='pkOpen2')return pkOpen();if(t.id==='admGo')return admLogin();if(t.id==='admOut'){try{sessionStorage.removeItem('bible.admin')}catch(e){}location.hash='read';return}if(t.id==='smGo')return smRun();if(t.dataset?.sma){$('#smUrl').value=t.dataset.sma;scrollTo({top:0,behavior:'smooth'});return smRun()}if(t.dataset?.smac){const x=(AUTO||[]).find(z=>z.id===t.dataset.smac);if(x)navigator.clipboard?.writeText(x.title+'\n'+x.url+'\n\n'+x.summary).then(()=>toast('복사했어요'),()=>toast('복사하지 못했어요'));return}if(t.dataset?.smv){e.preventDefault();smOpen=smOpen===t.dataset.smv?null:t.dataset.smv;const el=document.querySelector(`[data-smb="${t.dataset.smv}"]`);if(el)el.style.display=smOpen?'block':'none';return}if(t.dataset?.smc){const x=smGet().find(z=>z.id===t.dataset.smc);if(x)navigator.clipboard?.writeText(x.title+'\n'+(x.url||'')+'\n\n'+x.sum).then(()=>toast('복사했어요'),()=>toast('복사하지 못했어요'));return}if(t.dataset?.smd){smSet(smGet().filter(z=>z.id!==t.dataset.smd));renderSermon();toast('삭제했어요');return}if(t.id==='aiSave')return aiKeySave();if(t.id==='aiDel')return aiKeyDel();if(t.id==='pkX')return pkClose();if(t.id==='pkGo')return pkGo();
  const pb=t.closest('[data-pb]');if(pb){pk.b=+pb.dataset.pb;pk.c=0;pk.v=0;document.querySelectorAll('#pkB .on').forEach(x=>x.classList.remove('on'));pb.classList.add('on');pkCols();return}
  const pc=t.closest('[data-pc]');if(pc){pk.c=+pc.dataset.pc;pk.v=0;pkCols();return}
  const pv=t.closest('[data-pv]');if(pv){pk.v=+pv.dataset.pv;pkGo();return}
