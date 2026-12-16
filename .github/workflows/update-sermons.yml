@@ -22,7 +22,7 @@ jobs:
           // GitHub Actions(.github/workflows/update-sermons.yml)가 6시간마다 실행해요.
           import fs from 'node:fs';
 
-          const CHANNEL_URL = 'https://www.youtube.com/@obcbroadcastmission9899';
+          const CHANNEL_URL = process.env.CHANNEL_URL || 'https://www.youtube.com/@obcbroadcastmission9899';
           const FILE = 'sermons.json';
           const KEY = process.env.GEMINI_API_KEY || '';
           const API = process.env.GEMINI_API_BASE || 'https://generativelanguage.googleapis.com/v1beta';
@@ -44,13 +44,48 @@ jobs:
 
           async function latestVideos() {
             const url = process.env.RSS_URL || `https://www.youtube.com/feeds/videos.xml?channel_id=${await channelId()}`;
-            const xml = await (await fetch(url, { headers: UA })).text();
+            const res = await fetch(url, { headers: UA });
+            const xml = await res.text();
+            console.log(`RSS 응답 ${res.status} (${xml.length}자)`);
             return [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map(([, e]) => {
               const g = (re) => (e.match(re) || [])[1] || '';
               const id = g(/<yt:videoId>([^<]+)<\/yt:videoId>/);
               const link = g(/<link rel="alternate" href="([^"]+)"/) || `https://www.youtube.com/watch?v=${id}`;
               return { id, title: unxml(g(/<title>([\s\S]*?)<\/title>/)), published: g(/<published>([^<]+)<\/published>/), url: `https://www.youtube.com/watch?v=${id}`, short: /\/shorts\//.test(link) };
             }).filter((v) => v.id);
+          }
+
+          function relDate(t) {
+            const m = (t || '').match(/(\d+)\s*(초|분|시간|일|주|개월|년|second|minute|hour|day|week|month|year)/);
+            if (!m) return '';
+            const n = +m[1], u = m[2];
+            const ms = { 초: 1e3, second: 1e3, 분: 6e4, minute: 6e4, 시간: 36e5, hour: 36e5, 일: 864e5, day: 864e5, 주: 6048e5, week: 6048e5, 개월: 2592e6, month: 2592e6, 년: 31536e6, year: 31536e6 }[u];
+            return new Date(Date.now() - n * ms).toISOString();
+          }
+
+          // RSS가 막히면 채널의 '동영상'·'실시간' 페이지에서 직접 읽어요.
+          async function pageVideos() {
+            const out = [];
+            for (const tab of ['videos', 'streams']) {
+              try {
+                const html = await (await fetch(`${CHANNEL_URL}/${tab}?hl=ko&gl=KR`, { headers: UA })).text();
+                const m = html.match(/var ytInitialData = (\{[\s\S]*?\});<\/script>/) || html.match(/ytInitialData"\]\s*=\s*(\{[\s\S]*?\});/);
+                if (!m) { console.log(`  ${tab}: 페이지에서 목록을 못 찾음 (${html.length}자)`); continue; }
+                const walk = (o) => {
+                  if (!o || typeof o !== 'object') return;
+                  const v = o.videoRenderer || o.lockupViewModel;
+                  if (o.videoRenderer && v.videoId) {
+                    out.push({ id: v.videoId, title: v.title?.runs?.map((r) => r.text).join('') || v.title?.simpleText || '', published: relDate(v.publishedTimeText?.simpleText), rel: true, url: `https://www.youtube.com/watch?v=${v.videoId}`, short: false });
+                    return;
+                  }
+                  for (const k in o) walk(o[k]);
+                };
+                walk(JSON.parse(m[1]));
+                console.log(`  ${tab}: ${out.length}개`);
+              } catch (e) { console.log(`  ${tab} 실패:`, e.message); }
+            }
+            const seen = new Set();
+            return out.filter((v) => !seen.has(v.id) && seen.add(v.id));
           }
 
           const PROMPT = `당신은 설교를 꼼꼼히 정리해 주는 신학생 조교입니다. 이 유튜브 영상은 더글로벌처치 이동훈 목사의 설교 영상입니다. 영상 속 설교를 처음부터 끝까지 듣고 자세히 요약 정리해 주세요.
@@ -89,9 +124,13 @@ jobs:
 
           const old = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, 'utf8')) : [];
           const byId = new Map(old.map((x) => [x.id, x]));
-          const vids = await latestVideos();
+          let vids = [];
+          try { vids = await latestVideos(); } catch (e) { console.log('RSS 실패:', e.message); }
+          console.log(`RSS에서 영상 ${vids.length}개`);
+          if (!vids.length) vids = await pageVideos();
+          if (!vids.length) { console.log('영상 목록을 하나도 못 가져왔어요.'); process.exit(1); }
           console.log(`영상 ${vids.length}개 확인`);
-          for (const v of vids) if (!byId.has(v.id)) byId.set(v.id, v); else Object.assign(byId.get(v.id), { title: v.title, published: v.published });
+          for (const v of vids) if (!byId.has(v.id)) byId.set(v.id, v); else { const o = byId.get(v.id); o.title = v.title; if (!o.published || (v.published && !v.rel)) o.published = v.published || o.published; }
           const list = [...byId.values()].sort((a, b) => (b.published || '').localeCompare(a.published || '')).slice(0, KEEP);
 
           let done = 0;
@@ -122,3 +161,4 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add sermons.json
           git diff --cached --quiet || (git commit -m "설교 목록 업데이트" && git push)
+
