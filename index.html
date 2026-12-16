@@ -418,7 +418,7 @@ document.addEventListener('input',e=>{if(e.target.id==='hyQ'){hyQ=e.target.value
 /* 아래 메뉴: 스크롤할 때만 */
 {let ht=null;const show=()=>{const b=document.getElementById('bnav');if(!b)return;b.classList.add('show');clearTimeout(ht);ht=setTimeout(()=>b.classList.remove('show'),1600)};addEventListener('scroll',show,{passive:true});addEventListener('touchmove',show,{passive:true});
  document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#bnav'))clearTimeout(ht)},true);}
-const VERS=[['krv','개역개정'],['k61','개역한글'],['kjv','KJV']];const VFILE={k61:'v_krv61.json',kjv:'v_kjv.json'};
+const VERS=[['krv','개역개정'],['easy','쉬운성경'],['k61','개역한글'],['kjv','KJV']];const VFILE={easy:'v_easy.json',k61:'v_krv61.json',kjv:'v_kjv.json'};
 let VER=(()=>{try{const v=JSON.parse(localStorage.getItem('bible.ver')||'null');return v&&v.m?v:{m:'krv',p:''}}catch(e){return {m:'krv',p:''}}})();
 const VT={},VL={};
 function vName(id){return (VERS.find(x=>x[0]===id)||['',''])[1]}
@@ -426,7 +426,7 @@ function vLoad(id){if(id==='krv'||VT[id]||VL[id])return;VL[id]=1;fetch(VFILE[id]
 function vText(id,b,c,v){if(id==='krv')return B[b].c[c][v-1];const d=VT[id];return d?d[b]?.[c]?.[v-1]??'':null}
 function verOpen(){const sh=$('#sheet');$('#shT').textContent='역본 선택';$('#shQ').textContent='왼쪽은 주 역본, 오른쪽은 아래에 같이 보는 대역이에요.';
  const col=(k,list)=>list.map(([id,n])=>`<button class="vsel${VER[k]===id?' on':''}" data-vk="${k}" data-vid="${id}">${n}${VER[k]===id?' ✓':''}</button>`).join('');
- $('#shB').innerHTML=`<div class="vgrid"><div><b class="vh">주 역본</b>${col('m',VERS)}</div><div><b class="vh">대역</b>${col('p',[['','대역 없음'],...VERS])}</div></div><p class="muted" style="margin-top:10px">형광펜·메모는 개역개정 본문에 붙어요. 쉬운성경 등은 저작권 허락과 본문 파일이 있어야 넣을 수 있어요.</p>`;
+ $('#shB').innerHTML=`<div class="vgrid"><div><b class="vh">주 역본</b>${col('m',VERS)}</div><div><b class="vh">대역</b>${col('p',[['','대역 없음'],...VERS])}</div></div><p class="muted" style="margin-top:10px">형광펜·메모는 개역개정 본문에 붙어요.</p>`;
  sh.classList.add('show')}
 function renderRead(){
  fillC();sel.clear();if(VER.m!=='krv')vLoad(VER.m);if(VER.p)vLoad(VER.p);
