@@ -1,20 +1,17 @@
 {
  "ok": true,
- "at": "2026-12-17T06:53:00.063Z",
+ "at": "2026-12-17T12:52:26.316Z",
  "log": [
-  "채널 페이지 200 (2463480자)",
+  "채널 페이지 200 (2452714자)",
   "채널 ID: UCpkV5LCfQZF_y51SY22ipTw",
-  "RSS 응답 503 (1579자) channel_id=UCpkV5LCfQZF_y51SY22ipTw",
-  "RSS 응답 503 (1579자) playlist_id=UUpkV5LCfQZF_y51SY22ipTw",
-  "RSS에서 영상 0개",
-  "  videos: 누적 30개",
-  "  streams: 누적 60개",
-  "영상 60개 확인",
+  "RSS 응답 200 (20845자) channel_id=UCpkV5LCfQZF_y51SY22ipTw",
+  "RSS에서 영상 15개",
+  "영상 15개 확인",
   "이동훈 목사 설교 18개",
-  "요약: 이동훈 목사 - 더 글로벌 처치 26-11-22 주일 3시 예배 [멈춤]",
+  "요약: 이동훈 목사 - 더 글로벌 처치  26-11-18 With us Worship설교 [구원은 받았으나...]",
   "  gemini-3.8-flash → 503 This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
-  "요약: 이동훈 목사 - 더 글로벌 처치  26-11-22 주일 11시 예배 [휴거 자다가 깰 때!]",
-  "  gemini-3.8-flash → 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-",
+  "요약: 이동훈 목사 - 더 글로벌 처치 26-11-15 주일 3시 예배 [추수감사의 올바른 시선]",
+  "  gemini-3.8-flash → 503 This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
   "sermons.json 저장"
  ]
 }
