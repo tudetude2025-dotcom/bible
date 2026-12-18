@@ -1,15 +1,15 @@
 {
  "ok": true,
- "at": "2026-12-17T18:43:37.612Z",
+ "at": "2026-12-18T00:51:53.876Z",
  "log": [
-  "채널 페이지 200 (2455628자)",
+  "채널 페이지 200 (2461861자)",
   "채널 ID: UCpkV5LCfQZF_y51SY22ipTw",
-  "RSS 응답 200 (20845자) channel_id=UCpkV5LCfQZF_y51SY22ipTw",
+  "RSS 응답 200 (20846자) channel_id=UCpkV5LCfQZF_y51SY22ipTw",
   "RSS에서 영상 15개",
   "영상 15개 확인",
   "이동훈 목사 설교 18개",
-  "요약: 이동훈 목사 - 더 글로벌 처치  26-11-15 주일 11시 예배 [헌신을 파괴하는 덫!]",
-  "요약: 이동훈 목사 - 더 글로벌 처치  26-11-13 금요 성령축제 [복음의 부르심]",
+  "요약: 이동훈 목사 - 더 글로벌 처치  26-11-11 With us Worship설교 [읽는 자는 깨달을진저!]",
+  "요약: 이동훈 목사 - 더 글로벌 처치  26-11-8 주일 11시 예배 [때와 미혹 그 사이에 있는 신앙!]",
   "  gemini-3.8-flash → 503 This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
   "sermons.json 저장"
  ]
