@@ -1,18 +1,15 @@
 {
  "ok": true,
- "at": "2026-12-18T06:54:09.338Z",
+ "at": "2026-12-18T12:48:41.922Z",
  "log": [
-  "채널 페이지 200 (2503841자)",
+  "채널 페이지 200 (2498025자)",
   "채널 ID: UCpkV5LCfQZF_y51SY22ipTw",
-  "RSS 응답 503 (1579자) channel_id=UCpkV5LCfQZF_y51SY22ipTw",
-  "RSS 응답 503 (1579자) playlist_id=UUpkV5LCfQZF_y51SY22ipTw",
-  "RSS에서 영상 0개",
-  "  videos: 누적 30개",
-  "  streams: 누적 60개",
-  "영상 60개 확인",
+  "RSS 응답 200 (20845자) channel_id=UCpkV5LCfQZF_y51SY22ipTw",
+  "RSS에서 영상 15개",
+  "영상 15개 확인",
   "이동훈 목사 설교 18개",
-  "요약: 이동훈 목사 - 더 글로벌 처치 26-11-06 금요 성령축제  [옥문을 부수는 신앙]",
-  "요약: 이동훈 목사 - 더 글로벌 처치 26-11-06 전교인특별새벽부흥회 [요단강 앞에서]",
+  "요약: 이동훈 목사 - 더 글로벌 처치 26-11-05 전교인특별새벽부흥회 [Dance With God!]",
+  "  gemini-3.8-flash → 503 This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
   "sermons.json 저장"
  ]
 }
