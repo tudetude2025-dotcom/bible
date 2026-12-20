@@ -1,16 +1,14 @@
 {
  "ok": true,
- "at": "2026-12-20T06:46:41.051Z",
+ "at": "2026-12-20T12:45:25.729Z",
  "log": [
-  "채널 페이지 200 (2484611자)",
+  "채널 페이지 200 (2462347자)",
   "채널 ID: UCpkV5LCfQZF_y51SY22ipTw",
-  "RSS 응답 503 (1579자) channel_id=UCpkV5LCfQZF_y51SY22ipTw",
-  "RSS 응답 503 (1579자) playlist_id=UUpkV5LCfQZF_y51SY22ipTw",
-  "RSS에서 영상 0개",
-  "  videos: 누적 30개",
-  "  streams: 누적 60개",
-  "영상 60개 확인",
-  "이동훈 목사 설교 19개",
-  "바뀐 것 없음"
+  "RSS 응답 200 (20889자) channel_id=UCpkV5LCfQZF_y51SY22ipTw",
+  "RSS에서 영상 15개",
+  "영상 15개 확인",
+  "이동훈 목사 설교 20개",
+  "요약: 이동훈 목사 - 더 글로벌 처치  26-12-20 주일 11시 예배 [성탄, 나에게 주시는 소망]",
+  "sermons.json 저장"
  ]
 }
