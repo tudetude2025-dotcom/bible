@@ -1,12 +1,15 @@
 {
  "ok": true,
- "at": "2026-12-22T00:53:21.073Z",
+ "at": "2026-12-22T06:56:29.189Z",
  "log": [
-  "채널 페이지 200 (2460925자)",
+  "채널 페이지 200 (2470544자)",
   "채널 ID: UCpkV5LCfQZF_y51SY22ipTw",
-  "RSS 응답 200 (20891자) channel_id=UCpkV5LCfQZF_y51SY22ipTw",
-  "RSS에서 영상 15개",
-  "영상 15개 확인",
+  "RSS 응답 503 (1579자) channel_id=UCpkV5LCfQZF_y51SY22ipTw",
+  "RSS 응답 503 (1579자) playlist_id=UUpkV5LCfQZF_y51SY22ipTw",
+  "RSS에서 영상 0개",
+  "  videos: 누적 30개",
+  "  streams: 누적 60개",
+  "영상 60개 확인",
   "이동훈 목사 설교 20개",
   "바뀐 것 없음"
  ]
