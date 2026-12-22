@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>나의 성경</title>
-<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#ffffff"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#FDFBF7"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="claude:search" content="개역개정 성경 전체를 책과 장으로 골라 읽고, 단어나 장절로 검색하고, 우울·불안 같은 마음 상태를 넣으면 위로가 되는 말씀을 골라 보여 주고, 마음에 드는 구절을 저장하거나 절마다 메모를 달고 형광펜으로 칠하는 성경 읽기 사이트입니다. 통독 메뉴에서 읽은 장을 체크하면 전체·구약·신약 진도율이 퍼센트로 나옵니다. 일부 본문은 히브리어·헬라어 원문과 나란히 보고, 원어 단어를 누르면 뜻과 스트롱 번호가 나옵니다. 책 이름·약어·초성으로 장절을 빠르게 찾는 목차도 있습니다. 성경 앱, 온라인 성경, 구절마다 주석서 같은 해설을 받고, 날마다 바뀌는 본문으로 관찰·묵상·적용·기도 양식의 큐티를 쓸 수 있습니다. 원어 대조 성경, 묵상 앱과 비슷합니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;600;800&family=Noto+Serif+Hebrew:wght@400;600&family=Noto+Serif:wght@400;600&display=swap" rel="stylesheet">
@@ -224,20 +224,257 @@ body:has(#sheet.show) .arr{display:none!important}
 .qq::before{content:'Q. '}
 .qqbar{margin:18px 0 -4px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .qtrec{display:flex;flex-direction:column;gap:8px}.qtr{display:block;text-decoration:none;color:inherit}.qtr p{margin:4px 0 0}
+
+/* ===== 다듬기(polish): 글꼴·간격·대비·아이콘 ===== */
+:root{--muted:var(--mute);--onacc:light-dark(#fff,#17122b);--ok:light-dark(#237a36,#7bd88f);--no:light-dark(#c92a2a,#ff9b9b);--i-menu:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M4 12h16M4 17h16'/%3E%3C/svg%3E");--i-moon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z'/%3E%3C/svg%3E");--i-sun:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4'/%3E%3C/svg%3E");--i-sound:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 10v4h3.5L12 18V6l-4.500 4zM15.500 9.500a3.500 3.500 0 0 1 0 5M18 7a7 7 0 0 1 0 10'/%3E%3C/svg%3E");--i-stop:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='7' y='7' width='10' height='10' rx='1.500'/%3E%3C/svg%3E");--i-mic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='3.500' width='6' height='11' rx='3'/%3E%3Cpath d='M5.500 12a6.500 6.500 0 0 0 13 0M12 18.500V21'/%3E%3C/svg%3E");--i-book:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 6.500C10 5 7 4.500 4 5v13c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.5-6 0-8 1.500zM12 6.500V19'/%3E%3C/svg%3E");--i-down:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");--i-pen:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 19 1-4L16 5l3 3L9 18zM14 7l3 3'/%3E%3C/svg%3E");}
+body{word-break:keep-all;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}
+h1,h2,h3{text-wrap:balance}p,.text .v{text-wrap:pretty}
+::selection{background:color-mix(in srgb,var(--acc) 28%,transparent)}
+input,textarea{caret-color:var(--acc)}::placeholder{color:var(--mute);opacity:1}
+.n,.tdk b,.tdb .pc,.chs,.hyi b,.dl{font-variant-numeric:tabular-nums}
+/* 아이콘 */
+#menuB::before,#thm::before,#ttsB::before,#ttsV::before,.say::before,#verB::before,#verB::after,#pkOpen2::after,#penT::before{content:'';flex:none;display:inline-block;width:18px;height:18px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+#menuB{--ic:var(--i-menu);width:44px;padding:0;display:inline-grid;place-items:center}#menuB::before{width:22px;height:22px}
+#thm{--ic:var(--i-moon)}#thm[data-dk="1"]{--ic:var(--i-sun)}#ttsB{--ic:var(--i-sound)}#ttsB.on{--ic:var(--i-stop)}#ttsV{--ic:var(--i-mic)}.say{--ic:var(--i-sound)}
+#verB::before{--ic:var(--i-book)}#verB::after,#pkOpen2::after{--ic:var(--i-down)}#penT{--ic:var(--i-pen)}
+.tb,#penT,#verB{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.say{display:inline-grid;place-items:center;padding:0;width:40px;height:40px}
+#pkOpen2::after{width:.7em;height:.7em;margin-left:.15em;vertical-align:-.02em;color:var(--mute)}
+/* 색 대비 */
+.btn.on,.tb.on,.chs button.on,.readbtn.on,.w:hover,.w.on,.oa:hover,.v.saved .n,.pkh,.pkh button{color:var(--onacc)!important}
+.penbar .btn.on{background:var(--acc);border-color:var(--acc)}
+.lit{color:var(--ink)}.lit .pr{color:var(--mute)}
+header nav#drawer a.adm{opacity:1!important;color:var(--mute)!important}
+.qzi.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}.qzi.no{border-color:var(--no);background:color-mix(in srgb,var(--no) 14%,var(--bg))}.qzok{color:var(--ok)}.qzno{color:var(--no)}.qzno span{color:var(--ink)}
+/* 머리 */
+.top{padding:12px 16px}header .btn,.bar select,.bar input{min-height:44px}.bar input{width:min(300px,60vw);padding:0 16px}
+@media(max-width:600px){
+ .top{gap:8px;padding:10px 16px}.bar{display:contents}
+ #menuB{order:1}.top>div{order:2;flex:1 1 0;padding-left:2px}h1{font-size:21px;white-space:nowrap}.bar #selB{order:3;flex:0 1 112px}.bar #selC{order:4;flex:0 0 80px}
+ .top::after{content:'';order:5;flex:0 0 100%;height:0;margin-top:-8px}#pkOpen{order:6}.bar input{order:7;flex:1 1 0;width:auto}.bar button[type=submit]{order:8}
+}
+.bar input{text-overflow:ellipsis}.bar input::placeholder{text-overflow:ellipsis}
+/* 메뉴 서랍: 닫혀 있을 땐 그림자·초점 없음 */
+header nav#drawer{visibility:hidden;box-shadow:none;transition:transform .25s cubic-bezier(.2,.8,.2,1),visibility 0s .25s}
+body.dr-open header nav#drawer{visibility:visible;box-shadow:4px 0 24px rgba(0,0,0,.18);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+/* 화면 폭 */
+main{padding-top:20px}main>.wide{width:100%;max-width:54rem;margin-inline:auto}
+@media(min-width:861px){body.onread main{grid-template-columns:240px minmax(0,45rem);justify-content:center;gap:48px;padding-inline:68px}
+ aside{position:sticky;top:20px;align-self:start;max-height:calc(100vh - 40px);overflow-y:auto;scrollbar-width:thin}.books button{min-width:36px;min-height:36px}}
+/* 제목 단계 */
+section h2,.chead h2,.qtref{font-size:clamp(26px,3.4vw,34px)!important;line-height:1.2!important}
+section.wide>h2:first-child{margin-top:0!important}
+.wide>h2~h2{font-size:21px!important;margin:44px 0 6px!important}
+section h3{line-height:1.35}.qt h3{font-size:19px;margin:36px 0 6px}
+/* 읽기 */
+.chead{margin:24px 0 12px;align-items:baseline;gap:10px}.chead span{font-size:14px}
+.daily{padding:16px 48px 16px 20px}.daily .dt{font-size:18px;line-height:1.75}.daily .x{width:44px;height:44px;right:4px;top:4px}
+.mode{gap:8px;margin-bottom:12px}.mode button{min-height:40px}
+.mode[aria-label="보기"]>button{font-size:15px;padding:0 14px}
+.tools{gap:6px}.tb{min-height:40px;padding:0 12px}
+.penbar{gap:8px;padding:8px 0;margin-bottom:12px}.penbar .btn{min-height:40px;font-size:15px;padding:0 14px}.penbar .pc{width:40px;height:40px}
+.text{max-width:none;line-height:1.9}
+.text .v{padding:5px 8px 5px 34px;margin:0 -8px 4px}
+.text .v>.n,.text .v.rd>.n{position:absolute;left:4px;top:calc(5px + var(--fs,18px)*.95 - 9px);width:24px;margin:0;padding:0;text-align:center;line-height:18px;font-size:12px;color:var(--mute);vertical-align:baseline}
+.text .v.saved>.n{color:var(--onacc)}
+.text .v.rd>.n{color:var(--acc)}.text .v.saved.rd>.n{color:var(--onacc)}
+.text .v.rd>.n::after{position:absolute;left:0;right:0;top:18px;margin:0;font-size:10px;line-height:12px;color:var(--acc)}
+.v.sel{outline:2px solid var(--acc)}
+.memo,.memoed{margin-left:26px}
+/* 한쪽 줄 대신 옅은 바탕 */
+.memo,.lit,.v .par{border-left:0;border-radius:12px;padding:8px 12px}.v .par{background:var(--soft);margin:6px 0 4px}
+.memo{background:var(--accs)}.pkb.on,.pkc.on{box-shadow:none;background:var(--accs);color:var(--acc);font-weight:700}
+.arr{background:var(--bg);color:var(--ink);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.1);opacity:.92}
+@media(max-width:860px){.arr{top:auto;transform:none;width:44px;height:44px;border-radius:50%;font-size:28px;bottom:calc(16px + env(safe-area-inset-bottom))!important}main{padding-bottom:96px}
+ .penhint{display:none}.tools{margin-left:0;width:100%}.tools .tb{flex:1 1 auto;padding:0 8px;font-size:14px}
+ .acts{bottom:calc(72px + env(safe-area-inset-bottom))}}
+body:is(:has(#lex.show),:has(#pk.show),.dr-open) .arr{display:none!important}
+.sheet{border-top:0}
+@media(max-width:359px){h1{font-size:18px}.bar #selB{flex-basis:88px;padding:0 8px}.bar #selC{flex-basis:64px;padding:0 6px}}
+.pager .btn{padding:0 14px}
+/* 목록·입력칸 */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.wide input:not([type=checkbox]):not([type=radio]):not([type=range]):not(.qzi):not(.hyq){min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--bg);font-size:16px}
+textarea{border-radius:12px;padding:10px 14px}
+.plc,.vsel{border-color:transparent}.plc:hover,.hyi:hover,.vsel:hover{border-color:var(--acc)}.hyi{border:1px solid transparent}
+.tdb{padding:8px 16px!important;margin-bottom:8px}
+.btn:active,.tb:active,.mode button:active{transform:translateY(1px)}
+/* 알림: 휴대폰에서 화면을 덮던 문제 고침 */
+#toast{top:auto!important;bottom:calc(24px + env(safe-area-inset-bottom))!important;width:max-content;max-width:calc(100vw - 32px);border-radius:14px;padding:12px 18px;z-index:1002;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+@media(max-width:860px){#toast{bottom:calc(76px + env(safe-area-inset-bottom))!important}}
+
+/* ===== U56 E-Ink / Paper ===== */
+:root{--paper-bg:#FDFBF7;--ink-color:#1A1A1A;--pencil-grey:#4A4A4A;--border-color:#E0E0E0;--mark:#FFFF00;
+--font-reading:Georgia,"Noto Serif KR","Gowun Batang",serif;--serif:"Noto Serif KR","Gowun Batang",serif;
+--bg:light-dark(#FDFBF7,#1A1A1A);--ink:light-dark(#1A1A1A,#F5F5F5);--mute:light-dark(#4A4A4A,#c9c7c2);--line:light-dark(#E0E0E0,#4A4A4A);--soft:light-dark(#F5F5F5,#262626);
+--acc:var(--ink);--accs:var(--soft);--onacc:var(--bg);--wine:var(--ink);--wine2:var(--ink);--teal:var(--ink);--hi:var(--mark)}
+*,*::before,*::after{transition:none!important}
+body{background:var(--bg)}
+::selection{background:var(--mark);color:#1A1A1A}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+mark,.res mark{background:var(--mark);color:#1A1A1A}
+/* 글꼴 */
+h1,section h2,.chead h2,.qtref,section h3,.qt h3,.pkh b,.sheet h3,.odb .ot,#drawer .drh b{font-family:var(--serif)!important;font-weight:700!important;letter-spacing:-.01em!important}
+.text,.qtbox,.daily .dt,.res p,.sheet .q,.hyv p,.qzt,.odb .ob{font-family:var(--serif)!important;font-weight:500}
+.v .par{font-family:var(--font-reading)}
+.text{line-height:1.95}
+/* 머리: 종이 위에 먹줄 하나 */
+header{background:transparent;border-bottom:1px solid var(--ink)}
+h1{font-size:25px}
+.btn,header .btn,.tb,.mode button,.bar select,.bar input,.hyq,textarea,.vsel,.books button,.chs button,.plch,.ctb,.oa,.wide input:not([type=checkbox]):not([type=radio]):not([type=range]):not(.qzi):not(.hyq){border-radius:2px}
+header .btn,.bar select,.bar input{background:transparent;border:1px solid transparent;color:var(--ink)}
+.bar input,.bar input:focus{border-color:var(--mute)}.bar select{border-bottom-color:var(--mute)}
+.btn,.tb{background:transparent;border:1px solid var(--mute);color:var(--ink)}
+.btn.pri,.btn.on,.tb.on,.penbar .btn.on,.readbtn.on,.chs button.on{background:var(--ink)!important;border-color:var(--ink)!important;color:var(--bg)!important}
+@media(hover:hover){.btn:hover,header .btn:hover,.tb:hover,.oa:hover{background:var(--ink);color:var(--bg);border-color:var(--ink)}.acts .btn:hover{background:var(--bg);color:var(--ink)}.v:hover{background:var(--soft)}}
+.btn:active,.tb:active,.mode button:active{transform:none}
+.bar select option{background:var(--bg);color:var(--ink)}
+/* 보기 전환: 밑줄 탭 */
+.mode{gap:4px 20px}.mode[role=group]>button,.mode[aria-label="보기"]>button{background:transparent!important;border:0!important;border-bottom:2px solid transparent!important;color:var(--mute)!important;padding:0 2px;min-height:44px;font-weight:400}
+.mode[role=group]>button.on{background:transparent!important;border-bottom-color:var(--ink)!important;color:var(--ink)!important;font-weight:700}
+.mode .tools .tb{border-color:transparent}.mode .tools .tb:not(.on){background:transparent}@media(hover:hover){.mode .tools .tb:not(.on):hover{background:var(--ink)}}
+.penbar{background:var(--bg)}
+.books button{background:transparent;border:1px solid transparent}.books button.on{background:var(--ink);color:var(--bg)}
+@media(hover:hover){.books button:not(.on):hover{border-color:var(--mute)}}
+/* 형광 노랑: 지금 있는 곳과 고른 것에만 */
+header nav#drawer{background:var(--bg);box-shadow:none!important;border-right:1px solid var(--ink)}
+header nav#drawer a{border-bottom:1px solid var(--line)}header nav#drawer a.adm{border-bottom:0}
+header nav#drawer a.on,.pkb.on,.pkc.on,.vsel.on{background:var(--mark)!important;color:#1A1A1A!important;font-weight:700}
+.pkb.on small{color:#1A1A1A}
+.vsel{background:transparent;border:1px solid var(--line)}.vsel.on{border-color:#1A1A1A}
+#drOv{background:rgba(26,26,26,.35)}
+.v{border-radius:0}.v.sel{outline:1px solid var(--ink);background:var(--soft)}
+.v.sel>.n{background:var(--mark);color:#1A1A1A!important}
+.v[data-h=y]{background:light-dark(#ffff99,#5c5a00)}.kw[data-h=y]{background:light-dark(#FFFF00,#7d7a00)}
+.n{border-radius:0}.text .v.saved>.n{background:var(--ink);color:var(--bg)}
+.v.tts{background:var(--mark);color:#1A1A1A}.v.tts>.n{color:#1A1A1A!important}
+/* 상자 대신 줄 */
+.daily,.res,.tdb,.tdk,.hyi,.hyv,.plc,.qtbox{background:transparent!important;border-radius:0!important}
+.daily{border:solid var(--ink)!important;border-width:3px 0 1px!important;padding:14px 48px 16px 0;margin-bottom:28px}
+.daily .dl{color:var(--mute);font-weight:600}.daily .x{right:-8px}
+.res{border-bottom:1px solid var(--line)!important;padding:18px 0!important;margin:0!important}
+.tdb{border-bottom:1px solid var(--line)!important;padding:8px 0!important;margin:0}
+.hylist{gap:0 32px}.hyi{border:0;border-bottom:1px solid var(--line);padding:14px 0;min-height:52px}.hyi:hover{border-color:var(--ink)}
+.hyi b{color:var(--mute);font-weight:600}.hyv{border-bottom:1px solid var(--line);padding:14px 0;margin:0}
+.hyhead .hyno,.orig-tag,.chead .orig-tag{background:transparent!important;border:1px solid var(--mute);border-radius:2px;color:var(--ink)!important}
+.plg{gap:0 32px}.plc{border:0;border-top:1px solid var(--ink);padding:16px 0 26px}.plc b{font-family:var(--serif)}.plc i{color:var(--ink)}
+@media(hover:hover){.plc:hover{background:var(--soft)!important;border-color:var(--ink)}}
+.tdk{border-top:3px solid var(--ink)!important;padding:12px 0}.tdk b{font-family:var(--serif);font-weight:700}
+.tdv span{background:transparent;border:1px solid var(--line);border-radius:2px}
+.bar2,.plbar{height:6px;border-radius:0;background:var(--line)}.bar2 i,.plbar i,.load i{border-radius:0;background:var(--ink)}.load{border-radius:0}
+.ask,.syncb,.bgbox,.plt,.qzbox,#tcard{background:var(--soft)!important;border:1px solid var(--line)!important;border-radius:2px!important}
+.qtbox{border:solid var(--ink)!important;border-width:1px 0!important;padding:16px 8px}
+.memo,.lit,.v .par,.qq,.sheet .q{border-radius:0!important;background:transparent;padding-left:0;padding-right:0;border:0}
+.memo{border-top:1px solid var(--mute);border-bottom:1px solid var(--mute);padding:10px 0}.v .par{color:var(--mute);padding-top:2px}
+.sheet .q{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0}
+textarea,.wide input:not([type=checkbox]):not([type=radio]):not([type=range]):not(.qzi):not(.hyq),.hyq{background:var(--bg);border:1px solid var(--mute)}
+.qzi{border-radius:0;background:transparent;border-bottom-color:var(--ink)}
+.plch{background:transparent;border-color:var(--mute)}.plch.ok{background:var(--ink);border-color:var(--ink);color:var(--bg)}.plch.ok button{color:var(--bg)}
+a.rlink,a{text-underline-offset:3px;text-decoration-thickness:1px}
+/* 겹치는 창: 그림자 없이 먹선 */
+.sheet,.lex,#lex,#toast,.acts,.arr,.pk{box-shadow:none!important;border-radius:0!important}
+#sheet>div{border-radius:0!important}.sheet{border:1px solid var(--ink);border-bottom:0}.lex{border:1px solid var(--ink)}
+.pkh{background:transparent;color:var(--ink)!important;border-bottom:1px solid var(--ink)}.pkh button{color:var(--ink)!important}
+.pkin input{border:1px solid var(--ink);border-radius:2px}
+.acts{border:1px solid var(--ink)}.acts .btn{border-color:var(--bg)}
+.arr{border-color:var(--ink);opacity:1;font-family:var(--serif)}
+@media(min-width:861px){.arr{border-color:transparent;background:transparent}.arr:hover{border-color:var(--ink)}}
+.say{border-radius:2px}
+/* 책장 넘김: 흐림 없이 뚝뚝 끊어 넘어가는 전자책 방식 */
+.flipN{animation:einkN .28s steps(4,end)}.flipP{animation:einkP .28s steps(4,end)}
+@keyframes einkN{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0)}}
+@keyframes einkP{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@media(prefers-reduced-motion:reduce){.flipN,.flipP{animation:none}}
+@media(max-width:600px){h1{font-size:20px}.bar select{padding:0 6px}}
+@media(max-width:359px){h1{font-size:17px}}
+@media print{header,aside,.mode,.penbar,.daily,.arr,.acts,.pager,.lex,.sheet,#toast,footer,.oa{display:none!important}main{display:block!important;padding:0}body{background:#fff;color:#000}.text .v{break-inside:avoid}}
+
+/* ===== 종이책 시안 (#FDFBF7 #1A1A1A #4A4A4A #A16207 #F5F5F5 #E0E0E0) ===== */
+:root{--serif:"Gowun Batang",Batang,serif;--font-reading:"Gowun Batang",Georgia,serif;--gold:light-dark(#A16207,#D9A441);--ongold:light-dark(#FFFFFF,#1A1A1A);--mark:transparent;--hi:transparent;--pad:clamp(20px,6vw,80px)}
+body,button,select,input,textarea{font-family:var(--serif)}
+.text,.qtbox,.daily .dt,.res p,.sheet .q,.hyv p,.qzt,.odb .ob{font-weight:400}
+.n,.tb,.btn,.memo,.lit,.vh,.pkg{font-family:var(--serif)!important}.btn{font-weight:400}.btn.pri,.btn.on{font-weight:700}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+::selection{background:var(--gold);color:var(--ongold)}
+mark,.res mark{background:none;color:inherit;border-bottom:3px solid var(--gold)}
+a.rlink:hover,.res a:hover,.tnav a:hover{color:var(--gold)}
+.v[data-h=y]{background:light-dark(#fff3b0,#5c5214)}.kw[data-h=y]{background:light-dark(#ffe45c,#7a6a00)}
+.v.tts{background:var(--soft);color:inherit;box-shadow:none}.v.tts>.n{color:var(--gold)!important}
+/* 머리 */
+.top{max-width:none;padding:10px var(--pad);gap:8px 12px}
+h1{font-size:24px}.tnav{display:none}
+footer{max-width:none;padding:20px var(--pad) 32px}
+@media(min-width:601px){
+ .bar{display:contents}.top>div:first-child{order:1;margin-right:auto}#menuB{order:3;margin-right:-10px}
+ .top::after{content:'';order:4;flex:0 0 100%;border-top:1px solid var(--line)}
+ #pkOpen{order:5;margin-left:-16px}#selB{order:6}#selC{order:7}.bar input{order:8;margin-left:auto}.bar button[type=submit]{order:9;margin-right:-16px}
+}
+@media(min-width:1120px){.tnav{display:flex;order:2;gap:0 22px}.tnav a{display:inline-flex;align-items:center;min-height:44px;font-size:17px;color:var(--ink);text-decoration:none;border-bottom:2px solid transparent;border-top:2px solid transparent}
+body:has(#t-read.on) .tnav a[href="#read"],body:has(#t-qt.on) .tnav a[href="#qt"],body:has(#t-plan.on) .tnav a[href="#plan"],body:has(#t-tongdok.on) .tnav a[href="#tongdok"],body:has(#t-search.on) .tnav a[href="#search"],body:has(#t-sermon.on) .tnav a[href="#sermon"],body:has(#t-quiz.on) .tnav a[href="#quiz"],body:has(#t-people.on) .tnav a[href="#people"],body:has(#t-hymn.on) .tnav a[href="#hymn"],body:has(#t-saved.on) .tnav a[href="#saved"]{border-bottom-color:var(--gold);font-weight:700}}
+header nav#drawer a.on,.pkb.on,.pkc.on{background:transparent!important;color:var(--gold)!important}.pkb.on small{color:var(--gold)}
+.vsel.on{background:transparent!important;color:var(--ink)!important;border:2px solid var(--gold)}
+/* 오늘의 말씀 */
+.daily.hero{display:flex;flex-wrap:wrap;align-items:center;gap:32px 72px;padding:56px var(--pad)!important;margin:0;border:0!important;border-bottom:1px solid var(--ink)!important;position:relative}
+.hero .ht{flex:1 1 400px;display:flex;flex-direction:column;gap:22px;align-items:flex-start}.hero .hp{flex:1 1 440px}
+.hero svg{display:block;width:100%;height:auto;max-height:440px}
+.hero .dt{margin:0;font-weight:700;line-height:1.5;text-wrap:pretty}.hero .dt.h1{font-size:clamp(27px,3.3vw,42px)}.hero .dt.h2{font-size:clamp(23px,2.5vw,32px)}.hero .dt.h3{font-size:clamp(20px,1.9vw,25px);line-height:1.65}
+.hero .dl{margin:0;font-size:18px;font-weight:400;color:var(--mute)}.hero .dl a{color:inherit}.hero .dm{margin:-12px 0 0;font-size:16px;color:var(--mute)}
+.hb{display:flex;flex-wrap:wrap;gap:12px}.hb .btn{display:inline-flex;align-items:center;min-height:52px;padding:0 28px;font-size:18px;font-weight:400;border-radius:0;text-decoration:none}
+.hero .x{right:calc(var(--pad) - 14px);top:8px}
+.hero svg [fill="#FDFBF7"]{fill:var(--bg)}.hero svg [fill="#1A1A1A"]{fill:var(--ink)}.hero svg [fill="#A16207"]{fill:var(--gold)}
+.hero svg [stroke="#FDFBF7"]{stroke:var(--bg)}.hero svg [stroke="#1A1A1A"]{stroke:var(--ink)}.hero svg [stroke="#4A4A4A"]{stroke:var(--mute)}
+/* 본문 */
+body.onread main{display:block;max-width:none;padding:0}
+.rd{display:grid;grid-template-columns:minmax(0,680px);justify-content:center;gap:64px;padding:40px var(--pad) 64px}
+@media(min-width:1000px){.rd{grid-template-columns:212px minmax(0,680px)}}@media(max-width:999px){.rd aside{display:none}}
+aside h3{font-size:15px;color:var(--mute)}.books button{font-size:14px;padding:6px 8px}
+.chead{margin:0 0 14px;padding-bottom:18px;border-bottom:1px solid var(--line);scroll-margin-top:16px}.chead h2{font-size:clamp(30px,3vw,36px)!important}.chead .cm{margin-left:auto;font-size:16px}
+section h2,.qtref{font-size:clamp(28px,3vw,36px)!important}
+.mode[aria-label="보기"]{margin-bottom:4px}.penbar{margin-bottom:20px;border-bottom:0;padding:6px 0}.penbar .btn,.tools .tb{font-size:15px}
+.text .v{padding:4px 8px 4px 44px;margin:0 -8px 12px}
+.text .v>.n,.text .v.rd>.n{left:8px;width:26px;text-align:left;font-size:16px;font-weight:700;line-height:20px;top:calc(4px + var(--fs,18px)*.975 - 10px);color:var(--gold)}
+.text .v.rd>.n::after{color:var(--gold);top:20px;text-align:left}
+.text .v.saved>.n{background:none;color:var(--gold)!important;box-shadow:none;border-bottom:3px solid var(--gold)}.text .v.saved.rd>.n{color:var(--gold)}
+.v.sel>.n{background:none;color:var(--gold)!important}
+.memo,.memoed{margin-left:36px}.memo{border:0;border-left:0;border-top:1px solid var(--gold);border-bottom:1px solid var(--gold)}
+.pager{align-items:center;flex-wrap:wrap;gap:8px 12px;border-top:1px solid var(--ink);padding-top:14px}
+.pager #prev,.pager #next{border:0;background:none;padding:0;font-size:17px;text-decoration:underline;text-underline-offset:4px;flex:1 1 0;text-align:left;color:var(--ink)}.pager #next{text-align:right}
+.pager .pc{font-size:17px;color:var(--mute);text-align:center}.pager .readbtn{order:9;flex:0 0 auto;margin:10px auto 0}.pager::after{content:'';order:8;flex:0 0 100%}
+.readbtn.on{background:transparent!important;color:var(--gold)!important;border-color:var(--gold)!important}
+/* 이번 주 읽기 계획 */
+.week{background:var(--soft);border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:44px var(--pad) 48px}
+.week h2{font-size:26px!important;margin:0 0 20px!important}.week p{margin:0 0 18px;font-size:17px}.week a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.wg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--ink)}
+.wd{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:14px 14px 16px;border:0;border-bottom:1px solid var(--ink);background:transparent;font-size:17px;line-height:1.6;color:var(--ink)}
+.wd small{font-size:15px}.wd.now{background:var(--gold);color:var(--ongold)}@media(hover:hover){button.wd:not(.now):hover{background:var(--bg)}}
+.wide .week{margin:18px 0 28px;padding:24px 20px 28px;border:1px solid var(--line)}.wide .week h2{font-size:22px!important}
+.plbar i,.bar2 i{background:var(--gold)}.plc i{color:var(--gold)}
+@media(max-width:600px){
+ .top{padding:8px 16px}h1{font-size:20px}footer{padding-bottom:88px}
+ .daily.hero{padding:28px 20px 26px!important;gap:20px}.hero .hp{order:-1;flex-basis:100%}.hero .ht{flex-basis:100%;gap:16px}.hero svg{max-height:230px}
+ .hero .x{top:4px;right:6px;z-index:1}.hb{width:100%}.hb .btn{flex:1 1 0;justify-content:center;padding:0 10px;font-size:17px}
+ .rd{padding:28px 16px 40px}.text .v{padding-left:36px;margin-bottom:8px}.text .v>.n,.text .v.rd>.n{left:6px;font-size:15px}.memo,.memoed{margin-left:28px}
+ .chead .cm{font-size:14px}.week{padding:32px 20px}
+ .wg{grid-template-columns:minmax(0,1fr)}.wd{flex-direction:row;gap:16px;align-items:baseline;width:100%}.wd small{margin-left:auto}
+}
+@media(max-width:359px){h1{font-size:17px}}
+body.inhero .arr{display:none!important}
+@media print{.hero,.week{display:none!important}}
 </style>
 </head>
 <body>
 <header>
  <div class="top">
   <div><h1><a href="#read" id="homeL" style="color:inherit;text-decoration:none">나의 성경</a></h1></div>
+  <div class="tnav" role="navigation" aria-label="주 메뉴"><a href="#read">읽기</a><a href="#qt">큐티</a><a href="#plan">읽기 계획</a><a href="#tongdok">통독 현황</a><a href="#search">상황별 말씀</a><a href="#sermon">설교 요약</a><a href="#quiz">암송 퀴즈</a><a href="#people">인물 · 지도</a><a href="#hymn">찬송가</a><a href="#saved">메모 · 저장</a></div>
   <form class="bar" id="go">
-   <button type="button" class="btn" id="menuB" aria-label="메뉴 열기" aria-expanded="false" style="font-size:20px;padding-left:14px;padding-right:14px">☰</button><button type="button" class="btn" id="pkOpen">목차</button><select id="selB" aria-label="책"></select>
+   <button type="button" class="btn" id="menuB" aria-label="메뉴 열기" aria-expanded="false"></button><button type="button" class="btn" id="pkOpen">목차</button><select id="selB" aria-label="책"></select>
    <select id="selC" aria-label="장"></select>
    <input id="q" type="search" placeholder="단어 또는 장절 (예: 은혜, 요 3:16)" aria-label="검색">
    <button class="btn" type="submit">찾기</button>
   </form>
  </div>
- <div id="drOv"></div><nav id="drawer" aria-label="메뉴"><div class="drh"><b>메뉴</b><button type="button" id="drX" aria-label="메뉴 닫기">×</button></div><a href="#read" id="t-read">읽기</a><a href="#qt" id="t-qt">큐티</a><a href="#plan" id="t-plan">읽기 계획</a><a href="#tongdok" id="t-tongdok">통독 현황</a><a href="#search" id="t-search">상황별 말씀</a><a href="#sermon" id="t-sermon">설교 요약</a><a href="#quiz" id="t-quiz">암송 퀴즈</a><a href="#people" id="t-people">인물 · 지도</a><a href="#hymn" id="t-hymn">찬송가</a><a href="#saved" id="t-saved">메모 · 저장</a><a href="#admin" id="t-admin" class="adm" title="관리자" aria-label="관리자">⚙ 관리</a></nav>
+ <div id="drOv"></div><nav id="drawer" aria-label="메뉴"><div class="drh"><b>메뉴</b><button type="button" id="drX" aria-label="메뉴 닫기">×</button></div><a href="#read" id="t-read">읽기</a><a href="#qt" id="t-qt">큐티</a><a href="#plan" id="t-plan">읽기 계획</a><a href="#tongdok" id="t-tongdok">통독 현황</a><a href="#search" id="t-search">상황별 말씀</a><a href="#sermon" id="t-sermon">설교 요약</a><a href="#quiz" id="t-quiz">암송 퀴즈</a><a href="#people" id="t-people">인물 · 지도</a><a href="#hymn" id="t-hymn">찬송가</a><a href="#saved" id="t-saved">메모 · 저장</a><a href="#admin" id="t-admin" class="adm" title="관리자" aria-label="관리자">관리</a></nav>
 </header>
 <main id="main">
  <div class="wide"><p>성경 본문을 불러오는 중이에요… <span id="pct"></span></p><div class="load"><i id="bar"></i></div></div>
@@ -317,7 +554,7 @@ function sayW(word,st){if(!('speechSynthesis' in window)){toast('이 브라우�
  if(vo){u.voice=vo;u.lang=vo.lang;u.text=t}else{const x=LEXS?.[st]?.[1];if(!x){toast(he?'이 기기에 히브리어 음성이 없어요':'이 기기에 헬라어 음성이 없어요');return}u.lang='en-US';u.text=x.replace(/[ʼʻ'’]/g,'');toast((he?'히브리어':'헬라어')+' 음성이 없어 음역으로 읽어요')}
  u.rate=0.75;speechSynthesis.cancel();speechSynthesis.speak(u)}
 async function lexShow(w){sayW(w.dataset.w,w.dataset.st);const L=await loadLex();const s=w.dataset.st,e=L?.[s];const v=w.closest('.v')?.dataset.v;
- $('#lex').innerHTML=`<button class="x" aria-label="닫기">×</button><b>${esc(w.dataset.w)}</b> <button class="say" data-say="${esc(w.dataset.w)}" data-sst="${esc(s||'')}" aria-label="발음 듣기" title="발음 듣기">🔊</button>`+(e?` <span class="tr">${esc(e[1])}</span><p style="margin:6px 0 2px">원형: <b>${esc(e[0])}</b> · ${esc(morphKo(w.dataset.mo,s))}</p><p style="margin:6px 0 2px">뜻: ${esc(e[2])}</p><p class="muted" style="margin:2px 0">흠정역(KJV) 번역: ${esc(e[3])}</p>`:`<p>${esc(morphKo(w.dataset.mo,s))}</p>`)+`<span class="st">스트롱 번호 ${esc(s||'-')}</span>`+(s?` <button class="btn" data-cc="${esc(s)}" style="margin-top:8px">나오는 곳 모아 보기</button>`:'')+(v?` <button class="btn" data-oa="${pos.b}.${pos.c}.${v}" style="margin-top:8px">이 절 원문 분석 (AI)</button>`:'');
+ $('#lex').innerHTML=`<button class="x" aria-label="닫기">×</button><b>${esc(w.dataset.w)}</b> <button class="say" data-say="${esc(w.dataset.w)}" data-sst="${esc(s||'')}" aria-label="발음 듣기" title="발음 듣기"></button>`+(e?` <span class="tr">${esc(e[1])}</span><p style="margin:6px 0 2px">원형: <b>${esc(e[0])}</b> · ${esc(morphKo(w.dataset.mo,s))}</p><p style="margin:6px 0 2px">뜻: ${esc(e[2])}</p><p class="muted" style="margin:2px 0">흠정역(KJV) 번역: ${esc(e[3])}</p>`:`<p>${esc(morphKo(w.dataset.mo,s))}</p>`)+`<span class="st">스트롱 번호 ${esc(s||'-')}</span>`+(s?` <button class="btn" data-cc="${esc(s)}" style="margin-top:8px">나오는 곳 모아 보기</button>`:'')+(v?` <button class="btn" data-oa="${pos.b}.${pos.c}.${v}" style="margin-top:8px">이 절 원문 분석 (AI)</button>`:'');
  $('#lex').classList.add('show')}
 async function origAnalyze(b,c,v){const og=O.text[b+'.'+c],raw=og?.v[v];if(!raw)return;const ko=B[b].c[c][v-1],label=B[b].n+' '+(c+1)+':'+v;
  const sh=$('#sheet');$('#shT').textContent=label+' 원문 분석';$('#shQ').textContent=plainO(raw)+'\n'+ko;$('#shB').textContent='원문을 분석하는 중이에요… (20~40초)';sh.classList.add('show');
@@ -371,10 +608,10 @@ ${src}`;
  litKey='';const miss=nums.filter(n=>!res[n]).length;litMsg(miss?`직역을 받았어요. ${miss}절은 빠졌어요.`:'한국어 직역을 다 받았어요. 다음에는 바로 보여요.',miss?'빠진 절 받기':'직역 다시 받기')}
 
 /* ===== 기능 묶음: 글자 크기·다크 모드·낭독·원어 용례·오늘의 말씀·자동 통독 ===== */
-let FS=store.get('bible.fs',18);function fsApply(){document.documentElement.style.setProperty('--fs',FS+'px')}fsApply();
+let FS=store.get('bible.fs',innerWidth>860?22:19);function fsApply(){document.documentElement.style.setProperty('--fs',FS+'px')}fsApply();
 function thApply(){const t=store.get('bible.theme','');if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme}thApply();
 function isDark(){const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches}
-function toolsHtml(){return `<span class="tools"><button class="tb" id="fsD" aria-label="글자 작게">가−</button><button class="tb" id="fsU" aria-label="글자 크게">가+</button><button class="tb" id="thm" aria-label="밤/낮 모드">${isDark()?'☀️':'🌙'}</button><button class="tb${TTS.on?' on':''}" id="ttsB">${TTS.on?'■ 멈춤':'🔊 듣기'}</button><button class="tb" id="ttsV" aria-label="읽어 주기 목소리 설정">🎙 목소리</button></span>`}
+function toolsHtml(){return `<span class="tools"><button class="tb" id="fsD" aria-label="글자 작게">가−</button><button class="tb" id="fsU" aria-label="글자 크게">가+</button><button class="tb" id="thm" aria-label="밤/낮 모드" data-dk="${isDark()?1:0}"></button><button class="tb${TTS.on?' on':''}" id="ttsB">${TTS.on?'멈춤':'듣기'}</button><button class="tb" id="ttsV" aria-label="읽어 주기 목소리 설정">목소리</button></span>`}
 /* 낭독 */
 const TTS={on:false,k:'',v:0};
 function koVoices(){try{return speechSynthesis.getVoices().filter(v=>/^ko/i.test(v.lang))}catch(e){return []}}
@@ -387,9 +624,9 @@ function ttsVoiceOpen(){const sh=$('#sheet');$('#shT').textContent='읽어 주�
  $('#shB').innerHTML=(L.length?`<div class="vgrid" style="grid-template-columns:1fr">${L.map(v=>`<button class="vsel${cur&&cur.name===v.name?' on':''}" data-tvo="${esc(v.name)}">${esc(v.name.replace(/^Microsoft\s*/,'').replace(/ - Korean.*$/,''))}${vScore(v)>=6?' · 자연스러움':''}${cur&&cur.name===v.name?' ✓':''}</button>`).join('')}</div>`:'<p class="muted">이 기기에 한국어 목소리가 없어요. 휴대폰 설정 → 텍스트 음성 변환에서 한국어 음성을 내려받거나, 컴퓨터에서는 Edge 브라우저를 써 보세요.</p>')+
  `<h4 style="margin:14px 0 6px">빠르기</h4><div style="display:flex;gap:6px;flex-wrap:wrap">${[0.8,0.9,1,1.1,1.25].map(x=>`<button class="vsel${r===x?' on':''}" data-trate="${x}" style="flex:1;text-align:center">${x}배</button>`).join('')}</div><button class="btn" data-ttest="1" style="margin-top:12px">🔊 미리 듣기</button>`;
  sh.classList.add('show')}
-function ttsStop(){TTS.on=false;TTS.run=(TTS.run||0)+1;try{speechSynthesis.cancel()}catch(e){}document.querySelectorAll('.v.tts').forEach(x=>x.classList.remove('tts'));const b=$('#ttsB');if(b){b.classList.remove('on');b.textContent='🔊 듣기'}}
-function ttsStart(v){if(!('speechSynthesis' in window)){toast('이 브라우저는 읽어 주기를 지원하지 않아요');return}TTS.on=true;TTS.k=pos.b+'.'+pos.c;const b=$('#ttsB');if(b){b.classList.add('on');b.textContent='■ 멈춤'}ttsSay(v||1)}
-function ttsNextCh(){autoRd(true);if(store.get('bible.ttsnext',true)){TTS.auto=true;move(1);TTS.auto=false;setTimeout(()=>{TTS.on=true;TTS.k=pos.b+'.'+pos.c;const b=$('#ttsB');if(b){b.classList.add('on');b.textContent='■ 멈춤'}ttsSay(0)},500)}else ttsStop()}
+function ttsStop(){TTS.on=false;TTS.run=(TTS.run||0)+1;try{speechSynthesis.cancel()}catch(e){}document.querySelectorAll('.v.tts').forEach(x=>x.classList.remove('tts'));const b=$('#ttsB');if(b){b.classList.remove('on');b.textContent='듣기'}}
+function ttsStart(v){if(!('speechSynthesis' in window)){toast('이 브라우저는 읽어 주기를 지원하지 않아요');return}TTS.on=true;TTS.k=pos.b+'.'+pos.c;const b=$('#ttsB');if(b){b.classList.add('on');b.textContent='멈춤'}ttsSay(v||1)}
+function ttsNextCh(){autoRd(true);if(store.get('bible.ttsnext',true)){TTS.auto=true;move(1);TTS.auto=false;setTimeout(()=>{TTS.on=true;TTS.k=pos.b+'.'+pos.c;const b=$('#ttsB');if(b){b.classList.add('on');b.textContent='멈춤'}ttsSay(0)},500)}else ttsStop()}
 function ttsSay(n){if(!TTS.on||TTS.k!==pos.b+'.'+pos.c)return;const ch=B[pos.b].c[pos.c],K=TTS.k;
  try{speechSynthesis.cancel()}catch(e){}
  const vo=koVoice(),rate=store.get('bible.ttsrate',1);const run=++TTS.run||(TTS.run=1);
@@ -413,9 +650,21 @@ let REFRE=null;function refRe(){if(REFRE)return REFRE;const names=[...B.map(b=>b
  REFRE=new RegExp('(?<![가-힣])('+names.join('|')+')\\s*(\\d{1,3})(?:\\s*장(?:\\s*(\\d{1,3})\\s*절)?|\\s*[:：]\\s*(\\d{1,3}))','g');return REFRE}
 function refLink(t){return esc(t||'').replace(refRe(),(m,n,c,v1,v2)=>{let b=B.findIndex(x=>x.n===n);if(b<0)b=AB.indexOf(n);const ci=+c-1;if(b<0||!B[b].c[ci])return m;const v=+(v1||v2||0);return `<a href="#read" data-go="${b}.${ci}.${v&&B[b].c[ci][v-1]?v:0}" class="rlink">${m}</a>`})}
 /* 오늘의 말씀 */
+const HEROSVG=`<svg viewBox="0 0 560 440" role="img" aria-label="언덕과 물가, 양 떼를 그린 펜화"><circle cx="410" cy="74" r="34" fill="#A16207"></circle><path d="M0 165 L14 169 L28 173 L42 176 L56 179 L70 181 L84 182 L98 183 L112 182 L126 181 L140 179 L154 177 L168 173 L182 169 L196 164 L210 159 L224 153 L238 147 L252 141 L266 134 L280 128 L294 122 L308 116 L322 111 L336 106 L350 102 L364 98 L378 95 L392 93 L406 92 L420 91 L434 92 L448 93 L462 95 L476 97 L490 100 L504 104 L518 108 L532 113 L546 118 L560 122 L560 440 L0 440Z" fill="#FDFBF7" stroke="#1A1A1A" stroke-width="2"></path><path d="M4 170l-9 25M13 173l-16 46M22 175l-9 27M31 178l-15 43M40 180l-11 30M49 182l-13 38M58 183l-12 35M67 185l-12 33M76 186l-14 41M85 186l-10 29M94 187l-16 44M103 187l-9 26M112 186l-16 46M121 186l-9 26M130 185l-16 45M139 183l-10 28M148 182l-14 41M157 180l-11 32M166 178l-13 36M175 175l-13 38M184 172l-11 31M193 169l-15 42M202 166l-9 27M211 162l-16 45M220 159l-9 25M229 155l-16 46M238 151l-9 26M247 147l-15 44M256 143l-10 30M265 139l-14 39M274 135l-12 35M283 131l-12 34M292 127l-14 40M301 123l-10 29M310 120l-15 44M319 116l-9 26M328 113l-16 46M337 110l-9 25M346 107l-16 45M355 104l-10 27M364 102l-15 42M373 100l-11 32M382 99l-13 37M391 97l-13 37M400 96l-11 32M409 96l-15 42M418 95l-10 28M427 95l-16 45M436 96l-9 25M445 96l-16 46M454 97l-9 26M463 99l-15 44M472 100l-10 29M481 102l-14 40M490 104l-12 34M499 107l-12 35M508 109l-14 39M517 112l-10 30M526 115l-15 43M535 118l-9 26M544 121l-16 46M553 124l-9 25" stroke="#4A4A4A" stroke-width="1" fill="none"></path><path d="M0 243 L14 240 L28 238 L42 236 L56 233 L70 230 L84 227 L98 225 L112 222 L126 219 L140 216 L154 214 L168 211 L182 209 L196 207 L210 205 L224 203 L238 202 L252 201 L266 200 L280 199 L294 199 L308 199 L322 199 L336 200 L350 201 L364 202 L378 203 L392 205 L406 207 L420 209 L434 212 L448 214 L462 217 L476 219 L490 222 L504 225 L518 228 L532 230 L546 233 L560 236 L560 440 L0 440Z" fill="#FDFBF7" stroke="#1A1A1A" stroke-width="2"></path><path d="M4 246l-11 32M11 245l-20 58M18 244l-12 34M25 243l-19 54M32 241l-13 38M39 240l-17 49M46 239l-16 45M53 238l-15 42M60 236l-18 51M67 235l-13 36M74 233l-20 56M81 232l-11 32M88 231l-20 58M95 229l-11 32M102 228l-20 57M109 226l-12 35M116 225l-18 52M123 224l-14 41M130 222l-16 46M137 221l-17 48M144 220l-14 39M151 218l-19 53M158 217l-12 34M165 216l-20 57M172 215l-11 32M179 214l-20 58M186 212l-12 33M193 211l-19 55M200 210l-13 37M207 209l-17 50M214 209l-15 44M221 208l-15 43M228 207l-18 50M235 206l-13 37M242 206l-19 55M249 205l-11 33M256 205l-20 58M263 204l-11 32M270 204l-20 57M277 203l-12 35M284 203l-19 53M291 203l-14 40M298 203l-16 47M305 203l-16 46M312 203l-14 40M319 203l-18 53M326 203l-12 35M333 204l-20 57M340 204l-11 32M347 205l-20 58M354 205l-11 33M361 206l-19 56M368 206l-13 37M375 207l-18 51M382 208l-15 43M389 209l-15 44M396 210l-17 49M403 211l-13 38M410 212l-19 55M417 213l-12 33M424 214l-20 58M431 215l-11 32M438 216l-20 57M445 217l-12 34M452 219l-19 54M459 220l-14 39M466 221l-17 48M473 223l-16 45M480 224l-14 41M487 225l-18 52M494 227l-12 36M501 228l-20 56M508 230l-11 32M515 231l-20 58M522 232l-11 32M529 234l-20 56M536 235l-13 36M543 237l-18 51M550 238l-15 42" stroke="#4A4A4A" stroke-width="1.2" fill="none"></path><path d="M0 291 L14 291 L28 291 L42 291 L56 292 L70 292 L84 293 L98 294 L112 296 L126 297 L140 299 L154 300 L168 302 L182 304 L196 306 L210 308 L224 310 L238 313 L252 315 L266 317 L280 319 L294 322 L308 324 L322 326 L336 328 L350 330 L364 331 L378 333 L392 334 L406 335 L420 337 L434 337 L448 338 L462 339 L476 339 L490 339 L504 339 L518 339 L532 338 L546 337 L560 336 L560 440 L0 440Z" fill="#FDFBF7" stroke="#1A1A1A" stroke-width="2.4"></path><path d="M2 295l-4 16M8 295l-7 30M14 295l-4 17M20 295l-7 28M26 295l-5 20M32 295l-6 25M38 295l-6 23M44 295l-5 22M50 296l-7 26M56 296l-5 19M62 296l-7 29M68 296l-4 17M74 297l-7 30M80 297l-4 17M86 298l-7 29M92 298l-5 18M98 298l-7 27M104 299l-5 21M110 299l-6 24M116 300l-6 25M122 301l-5 20M128 301l-7 28M134 302l-4 18M140 303l-7 30M146 303l-4 17M152 304l-7 30M158 305l-4 17M164 306l-7 28M170 306l-5 19M176 307l-6 26M182 308l-6 23M188 309l-6 22M194 310l-6 26M200 311l-5 19M206 312l-7 29M212 313l-4 17M218 314l-7 30M224 314l-4 17M230 315l-7 29M236 316l-4 18M242 317l-7 27M248 318l-5 21" stroke="#1A1A1A" stroke-width="1.3" fill="none"></path><path d="M560 352c-70-8-120 2-150 20s-110 22-150 68h300z" fill="#1A1A1A"></path><path d="M470 372h70M420 390h84M380 408h60M462 412h84M330 428h70" stroke="#FDFBF7" stroke-width="2"></path><g transform="translate(120 372) scale(1.25)"><path d="M-22 4c-8-2-8-14 0-15 1-9 13-11 17-5 5-6 16-4 17 4 8 1 9 13 1 16-3 6-12 6-15 2-5 5-17 5-20-2z" fill="#FDFBF7" stroke="#1A1A1A" stroke-width="2"></path><path d="M12-8c6-3 13 0 13 5s-6 8-11 5z" fill="#1A1A1A"></path><path d="M-13 7v11M-5 9v10M4 9v10M10 7v11" stroke="#1A1A1A" stroke-width="2.4"></path></g><g transform="translate(205 352) scale(0.95)"><path d="M-22 4c-8-2-8-14 0-15 1-9 13-11 17-5 5-6 16-4 17 4 8 1 9 13 1 16-3 6-12 6-15 2-5 5-17 5-20-2z" fill="#FDFBF7" stroke="#1A1A1A" stroke-width="2"></path><path d="M12-8c6-3 13 0 13 5s-6 8-11 5z" fill="#1A1A1A"></path><path d="M-13 7v11M-5 9v10M4 9v10M10 7v11" stroke="#1A1A1A" stroke-width="2.4"></path></g><g transform="translate(62 408) scale(1.4)"><path d="M-22 4c-8-2-8-14 0-15 1-9 13-11 17-5 5-6 16-4 17 4 8 1 9 13 1 16-3 6-12 6-15 2-5 5-17 5-20-2z" fill="#FDFBF7" stroke="#1A1A1A" stroke-width="2"></path><path d="M12-8c6-3 13 0 13 5s-6 8-11 5z" fill="#1A1A1A"></path><path d="M-13 7v11M-5 9v10M4 9v10M10 7v11" stroke="#1A1A1A" stroke-width="2.4"></path></g><g transform="translate(270 372) scale(0.9)"><path d="M-22 4c-8-2-8-14 0-15 1-9 13-11 17-5 5-6 16-4 17 4 8 1 9 13 1 16-3 6-12 6-15 2-5 5-17 5-20-2z" fill="#FDFBF7" stroke="#1A1A1A" stroke-width="2"></path><path d="M12-8c6-3 13 0 13 5s-6 8-11 5z" fill="#1A1A1A"></path><path d="M-13 7v11M-5 9v10M4 9v10M10 7v11" stroke="#1A1A1A" stroke-width="2.4"></path></g><g stroke="#1A1A1A" fill="none"><path d="M330 372V262c0-20 26-20 26-2 0 9-8 13-14 9" stroke-width="4"></path></g><path d="M300 374c2-40 4-62 14-72 8-6 16 0 18 10 5 22 6 42 7 62z" fill="#1A1A1A"></path><circle cx="318" cy="290" r="11" fill="#1A1A1A"></circle></svg>`;
+let HERO_K=null;
+function heroOn(){const k=pos.b+'.'+pos.c;if(pend)HERO_K='';else if(HERO_K===null)HERO_K=k;else if(HERO_K!==k)HERO_K='';return HERO_K===k}
+function heroHtml(o){const n=o.t.reduce((a,x)=>a+x.length,0);return `<div class="daily hero"${o.id?` id="${o.id}"`:''}><button class="x" id="dvX" aria-label="오늘은 닫기">×</button><div class="ht"><p class="dt ${n<=45?'h1':n<=90?'h2':'h3'}">${o.t.map(esc).join('<br>')}</p><p class="dl">오늘의 말씀, <a href="#read" data-go="${o.go}">${esc(o.label)}</a>${o.sub?` · ${esc(o.sub)}`:''}</p>${o.d?`<p class="dm">${esc(o.d)}</p>`:''}<div class="hb"><button class="btn pri" id="heroRead">이어서 읽기</button><a class="btn" href="#plan">읽기 계획 보기</a></div></div><div class="hp">${HEROSVG}</div></div>`}
+const JU=b=>b===18?'편':'장';
+function weekHtml(){const cur=store.get('bible.plan',null),P=cur&&PLANS.find(x=>x.id===cur.id);
+ if(!P)return `<div class="week"><div class="wk"><h2>이번 주 읽기 계획</h2><p>계획을 고르면 요일마다 읽을 분량이 여기에 나와요.</p><a class="btn" href="#plan">읽기 계획 고르기</a></div></div>`;
+ const L=planChs(P),st=new Date(cur.start+'T00:00:00'),t0=today0(),mon=new Date(t0);mon.setDate(mon.getDate()-(mon.getDay()+6)%7);
+ return `<div class="week"><div class="wk"><h2>이번 주 읽기 계획</h2><div class="wg">${['월','화','수','목','금','토','일'].map((w,i)=>{const d=new Date(mon);d.setDate(d.getDate()+i);const k=dDiff(st,d)+1,now=dDiff(t0,d)===0,T=k>=1&&k<=P.d?planDay(P,L,k):[];
+  if(!T.length)return `<div class="wd${now?' now':''}"><strong>${w}</strong><span>쉬는 날</span></div>`;
+  const ok=T.every(([b,c])=>isRd(b,c)),g=T.find(([b,c])=>!isRd(b,c))||T[0];return `<button class="wd${now?' now':''}" data-go="${g[0]}.${g[1]}.0"><strong>${w}</strong><span>${chLabel(T)}</span><small>${now?(ok?'오늘 · 읽음':'오늘'):ok?'읽음':'아직'}</small></button>`}).join('')}</div></div></div>`}
+function weekSync(){const w=$('.week');if(w)w.outerHTML=weekHtml()}
 function dailyHtml(){const d=new Date(),key=d.toISOString().slice(0,10);if(store.get('bible.dvx','')===key)return '';
  const all=[];TOPICS.forEach(t=>t.p.forEach(r=>all.push([t,r])));const day=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);const [t,r]=all[(day*7)%all.length];let x;try{x=pick(r)}catch(e){return ''}
- return `<div class="daily"><button class="x" id="dvX" aria-label="오늘은 닫기">×</button><div class="dl">오늘의 말씀 · ${d.getMonth()+1}월 ${d.getDate()}일</div><p class="dt">${esc(x.t)}</p><p class="dr"><a href="#read" data-go="${x.b}.${x.c}.${x.v}">${esc(x.label)}</a> · <span class="muted">${esc(t.n)}</span></p><p class="dm">${esc(t.d)}</p></div>`}
+ return heroHtml({t:[x.t],go:x.b+'.'+x.c+'.'+x.v,label:x.label,sub:t.n,d:t.d})}
 /* 절 단위 읽음 */
 const RV=store.get('bible.readv',{});
 function rvSave(){store.set('bible.readv',RV)}
@@ -449,7 +698,7 @@ function odbHtml(dd){const d=dd||ODB;if(!d)return `<div class="daily odb" id="od
 
 function odbVerses(ps){if(!ps)return null;const m=ps.match(/^\s*([가-힣]+)\s*(\d+)\s*[:：]\s*(\d+)(?:\s*[-~]\s*(\d+))?/);if(!m)return null;let b=B.findIndex(x=>x.n===m[1]);if(b<0)b=AB.indexOf(m[1]);const c=+m[2]-1;if(b<0||!B[b].c[c])return null;const v1=+m[3],v2=Math.min(m[4]?+m[4]:v1,B[b].c[c].length);return {b,c,v1,v2,label:ps.trim(),vs:B[b].c[c].slice(v1-1,v2).map((t,i)=>[v1+i,t])}}
 function odbDaily(){if(store.get('bible.dvx','')===new Date().toISOString().slice(0,10))return '';const d=ODB,x=d&&odbVerses(d.passage);if(!x)return '';const dt=new Date();
- return `<div class="daily" id="dvCard"><button class="x" id="dvX" aria-label="오늘은 닫기">×</button><div class="dl">오늘의 말씀 · ${dt.getMonth()+1}월 ${dt.getDate()}일</div>${x.vs.map(([n,t])=>`<p class="dt"><sup>${n}</sup> ${esc(t)}</p>`).join('')}<p class="dr"><a href="#read" data-go="${x.b}.${x.c}.${x.v1}">${esc(B[x.b].n+' '+(x.c+1)+':'+x.v1+(x.v2>x.v1?'-'+x.v2:''))}</a> · <span class="muted">오늘의 양식 본문</span></p></div>`}
+ return heroHtml({id:'dvCard',t:x.vs.slice(0,2).map(v=>v[1]),go:x.b+'.'+x.c+'.'+x.v1,label:B[x.b].n+' '+(x.c+1)+':'+x.v1+(x.v2>x.v1?'-'+x.v2:''),sub:'오늘의 양식 본문',d:x.vs.length>2?'앞의 두 절이에요. 위의 장절을 누르면 이어지는 본문을 볼 수 있어요.':''})}
 function odbSwapDaily(){const nd=odbDaily();if(!nd)return;const old=document.querySelector('.daily:not(.odb)');if(old)old.outerHTML=nd}
 function odbMount(){const box=$('#odbCard');if(!box)return;if(box.hidden){if(ODB)odbSwapDaily();else odbLoad().then(d=>{if(d)odbSwapDaily()});return}if(ODB){box.outerHTML=odbHtml();odbSwapDaily();return}odbLoad().then(d=>{const b=$('#odbCard');if(!b)return;if(d&&(d.title||d.body)){b.outerHTML=odbHtml();odbSwapDaily()}else b.innerHTML='<div class="dl">오늘의 묵상</div><p style="margin:6px 0 0"><a href="https://www.odbkorea.org/" target="_blank" rel="noopener">오늘의 양식에서 오늘 묵상 읽기 ↗</a></p>'})}
 /* ===== 찬송가 ===== */
@@ -492,16 +741,16 @@ function renderRead(){
   return `<div class="v${saved.some(s=>s.k===k)?' saved':''}" data-v="${n}"${hAttr(pos.b,pos.c,n)}><span class="n">${n}</span>${ko}${or}</div>${memoHtml(pos.b,pos.c,n)}`}).join('');
  
  if(TTS.on&&TTS.k!==pos.b+'.'+pos.c&&!TTS.auto)ttsStop();
- $('#main').innerHTML=`<aside><h3>구약</h3><div class="books">${books(0,39)}</div><h3>신약</h3><div class="books">${books(39,66)}</div></aside>
+ $('#main').innerHTML=`${heroOn()?((ODB&&odbDaily())||dailyHtml()):''}<div class="rd"><aside><h3>구약</h3><div class="books">${books(0,39)}</div><h3>신약</h3><div class="books">${books(39,66)}</div></aside>
  <section>
-  ${(ODB&&odbDaily())||dailyHtml()}<span id="odbCard" hidden></span><div class="mode" role="group" aria-label="보기">${[['ko','한글'],['par','한글 + 원어'],['or','원어만']].map(([m,l])=>`<button data-m="${m}" class="${mode===m?'on':''}">${l}</button>`).join('')}${toolsHtml()}</div>
-  <div class="chead"><h2 id="pkOpen2" style="cursor:pointer" title="목차 열기">${esc(B[pos.b].n)} ${pos.c+1}장 ▾</h2>${hasO?`<span class="orig-tag">${lang==='he'?'히브리어':'헬라어'} 원문 있음</span>`:''}<span>${ch.length}절</span></div>
+  <span id="odbCard" hidden></span><div class="chead"><h2 id="pkOpen2" style="cursor:pointer" title="목차 열기">${esc(B[pos.b].n)} ${pos.c+1}${JU(pos.b)}</h2>${hasO?`<span class="orig-tag">${lang==='he'?'히브리어':'헬라어'} 원문 있음</span>`:''}<span class="cm">${ch.length}절 · ${vName(VER.m)}</span></div>
+  <div class="mode" role="group" aria-label="보기">${[['ko','한글'],['par','한글 + 원어'],['or','원어만']].map(([m,l])=>`<button data-m="${m}" class="${mode===m?'on':''}">${l}</button>`).join('')}${toolsHtml()}</div>
   ${mode!=='ko'&&!hasO?`<p class="muted">${OL[part]===2?'이 장은 원문이 없어요.':'원문을 불러오는 중이에요… (처음 한 번만 몇 초 걸려요)'}</p>`:''}
   ${mode!=='ko'&&hasO?`<p class="muted">원어 단어를 누르면 원형·형태·뜻이 나와요. 절 끝의 ‘원문 분석’을 누르면 AI가 단어 풀이, 직역, 개역개정 비교를 해 줘요.</p><p class="muted" id="litBar"></p>`:''}
   ${mode!=='or'?penBar():''}<div class="text">${vs}</div>
   <div class="acts" id="acts"><span id="selN"></span><span class="hcs" aria-label="형광펜"><button class="hc" data-hc="y" style="background:#ffe066" aria-label="노랑"></button><button class="hc" data-hc="g" style="background:#8ce99a" aria-label="초록"></button><button class="hc" data-hc="b" style="background:#74c0fc" aria-label="파랑"></button><button class="hc" data-hc="p" style="background:#faa2c1" aria-label="분홍"></button><button class="hc" data-hc="v" style="background:#b197fc" aria-label="보라"></button><button class="hc x" data-hc="" aria-label="형광펜 지우기">지우기</button></span><button class="btn" id="aMemo">메모</button><button class="btn" id="aSave">저장</button><button class="btn" id="aCopy">복사</button><button class="btn" id="aCard">카드</button><button class="btn" id="aEx">해설</button><button class="btn" id="aClr">선택 해제</button></div>
-  <div class="pager"><button class="btn" id="prev">← 이전 장</button><button class="btn readbtn${isRd(pos.b,pos.c)?' on':''}" id="rdThis">${isRd(pos.b,pos.c)?'✓ 읽음':'이 장 읽음'}</button><button class="btn" id="next">다음 장 →</button></div>
- </section>`;
+  <div class="pager"><button class="btn" id="prev">${nbCh(-1)}</button><span class="pc">${B[pos.b].c.length}${JU(pos.b)} 가운데 ${pos.c+1}${JU(pos.b)}</span><button class="btn readbtn${isRd(pos.b,pos.c)?' on':''}" id="rdThis">${isRd(pos.b,pos.c)?'✓ 읽음':'이 장 읽음'}</button><button class="btn" id="next">${nbCh(1)}</button></div>
+ </section></div>${weekHtml()}`;
  store.set('bible.pos',pos);hl();
  rvWatch();odbMount();
  const LK=pos.b+'.'+pos.c;if(litKey&&litKey!==LK){litAb?.abort();litKey=''}
@@ -509,6 +758,7 @@ function renderRead(){
   if(litKey===LK)litMsg('한국어 직역을 받는 중이에요…');else if(got>=tot)litMsg('한국어 직역이 들어 있어요.','직역 다시 받기');else if(!litTried[LK]){litTried[LK]=1;litRun(pos.b,pos.c)}else litMsg('한국어 직역이 아직 없어요.','직역 받기')}
 }
 
+function nbCh(d){let b=pos.b,c=pos.c+d;if(c<0){b=(b+65)%66;c=B[b].c.length-1}else if(c>=B[b].c.length){b=(b+1)%66;c=0}return (b===pos.b?'':esc(B[b].n)+' ')+(c+1)+JU(b)}
 function move(d){if(TTS.on&&!TTS.auto)ttsStop();let {b,c}=pos;c+=d;if(c<0){b=(b+65)%66;c=B[b].c.length-1}else if(c>=B[b].c.length){b=(b+1)%66;c=0}pos={b,c};renderRead();scrollTo(0,0);flip(d)}
 window.__mv=d=>move(d);window.__pen=()=>!!pen;
 function flip(d){const sec=$('#main section');if(!sec||matchMedia('(prefers-reduced-motion: reduce)').matches)return;sec.classList.remove('flipN','flipP');void sec.offsetWidth;sec.classList.add(d>0?'flipN':'flipP');$('#main').classList.add('flipping');setTimeout(()=>{sec.classList.remove('flipN','flipP');$('#main').classList.remove('flipping')},700)}
@@ -557,11 +807,12 @@ function parseSpan(r){const m=String(r).trim().match(/^([가-힣]+)\s*(\d+)\s*[:
 const AIKEY='bible.gemkey',GMODELS=['gemini-3.8-flash','gemini-3.5-flash-lite','gemini-flash-latest','gemini-2.5-flash'];let gmi=0;
 function keyGet(){try{return localStorage.getItem(AIKEY)||''}catch(e){return ''}}
 function aiToast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',7000)}
-function keyMsg(st,m){m=m||'';if(/API_KEY_INVALID|API key not valid|PERMISSION_DENIED/i.test(m)||st===401||st===403)return 'Gemini 키가 맞지 않아요. ‘AI 설정’에서 키를 다시 넣어 주세요.';if(st===503)return '지금 Google 서버가 붐벼요. 잠시 뒤 다시 눌러 주세요.';if(st===429)return '오늘 무료 사용량을 다 썼거나 요청이 너무 잦아요. 잠시 뒤나 내일 다시 해 주세요.';if(/location is not supported/i.test(m))return '지금 이 인터넷에서는 AI 중계 서버가 연결이 안 돼요 (지역 제한). 잠시 뒤 다시 하거나, ⚙ 관리에서 이 기기에 Gemini 키를 넣으면 바로 돼요.';return 'AI 요청이 실패했어요'+(st?' ('+st+')':'')+'. '+m.slice(0,120)}
+function keyMsg(st,m){m=m||'';if(/API_KEY_INVALID|API key not valid|PERMISSION_DENIED/i.test(m)||st===401||st===403)return 'Gemini 키가 맞지 않아요. ‘AI 설정’에서 키를 다시 넣어 주세요.';if(st===503)return '지금 Google 서버가 붐벼요. 잠시 뒤 다시 눌러 주세요.';if(st===429)return '오늘 무료 사용량을 다 썼거나 요청이 너무 잦아요. 잠시 뒤나 내일 다시 해 주세요.';if(/location is not supported/i.test(m))return '지금 이 인터넷에서는 AI 중계 서버가 연결이 안 돼요 (지역 제한). 잠시 뒤 다시 하거나, 관리에서 이 기기에 Gemini 키를 넣으면 바로 돼요.';return 'AI 요청이 실패했어요'+(st?' ('+st+')':'')+'. '+m.slice(0,120)}
 const PROXY='https://bible.tudetude2023.workers.dev';
 const PROXY2='https://bible-ai-sage.vercel.app/api/gemini';function pxNow(){try{return PROXY2&&sessionStorage.getItem('bible.px2')?PROXY2:PROXY}catch(e){return PROXY}}
 function keyAI(){const k=keyGet();if(!k&&!PROXY)return null;
- async function once(model,prompt,o){const r=await fetch((k?'https://generativelanguage.googleapis.com/v1beta/models/'+model+':streamGenerateContent?alt=sse':/\/api\//.test(pxNow())?pxNow()+'?m='+encodeURIComponent(model):pxNow()+'/v1beta/models/'+model+':streamGenerateContent?alt=sse'),{method:'POST',signal:o.signal,headers:k?{'content-type':'application/json','x-goog-api-key':k}:{'content-type':'application/json'},
+ async function once(model,prompt,o){try{return await once0(model,prompt,o)}catch(e){if(e?.name!=='AbortError'&&!k&&PROXY2&&pxNow()!==PROXY2&&(e.status===undefined||e.status>=500)){try{sessionStorage.setItem('bible.px2','1')}catch(_){}return once0(model,prompt,o)}throw e}}
+ async function once0(model,prompt,o){const r=await fetch((k?'https://generativelanguage.googleapis.com/v1beta/models/'+model+':streamGenerateContent?alt=sse':/\/api\//.test(pxNow())?pxNow()+'?m='+encodeURIComponent(model):pxNow()+'/v1beta/models/'+model+':streamGenerateContent?alt=sse'),{method:'POST',signal:o.signal,headers:k?{'content-type':'application/json','x-goog-api-key':k}:{'content-type':'application/json'},
    body:JSON.stringify({contents:[{role:'user',parts:o.video?[o._plain?{file_data:{file_uri:o.video}}:{file_data:{file_uri:o.video},video_metadata:{fps:0.1}},{text:prompt}]:[{text:prompt}]}],generationConfig:Object.assign({maxOutputTokens:16384},o.video&&!o._plain?{mediaResolution:'MEDIA_RESOLUTION_LOW'}:{},/^gemini-3/.test(model)&&!o._nothink?{thinkingConfig:{thinkingLevel:'low'}}:{})})});
   if(!r.ok){let m='';try{m=(await r.json()).error?.message||''}catch(e){}if(!k&&/location is not supported/i.test(m)&&PROXY2&&pxNow()!==PROXY2){try{sessionStorage.setItem('bible.px2','1')}catch(e){}return once(model,prompt,o)}const e=new Error(m);e.status=r.status;throw e}
   const rd=r.body.getReader(),dec=new TextDecoder();let buf='',text='';
@@ -574,7 +825,7 @@ function keyAI(){const k=keyGet();if(!k&&!PROXY)return null;
  async function call(prompt,o={}){let tries=0;
   for(;;){try{return await once(GMODELS[gmi],prompt,o)}
    catch(e){if(e?.name==='AbortError')throw e;
-    if(e.status===undefined){aiToast('인터넷 연결을 확인해 주세요.');throw e}
+    if(e.status===undefined){aiToast('AI 서버에 연결하지 못했어요. 인터넷 연결을 확인하고 잠시 뒤 다시 해 주세요.');throw e}
     if(!o._nothink&&e.status===400&&/thinking/i.test(e.message)){o._nothink=true;continue}
     if(o.video&&!o._plain&&e.status===400&&!/API key/i.test(e.message)){o._plain=true;continue}
     if((e.status===404||e.status===500||e.status===503||(e.status===400&&/model/i.test(e.message)&&!/API key/i.test(e.message))||(e.status===429&&/limit: 0|free_tier|quota/i.test(e.message)))&&tries<GMODELS.length*2){tries++;gmi=(gmi+1)%GMODELS.length;if(tries===GMODELS.length)await new Promise(r=>setTimeout(r,2000));continue}
@@ -609,7 +860,7 @@ async function admLogin(){const v=($('#admPw')?.value||'').trim();if(await sha(v
 function aiKeySave(){const v=$('#aiKey').value.trim();if(v.length<20||/\s/.test(v)){$('#aiState').textContent='Gemini 키 전체를 복사해서 붙여 넣어 주세요.';return}try{localStorage.setItem(AIKEY,v)}catch(e){}AI=null;AIp=null;gmi=0;$('#aiKey').value='';$('#aiState').textContent=aiState();toast('키를 저장했어요')}
 function aiKeyDel(){try{localStorage.removeItem(AIKEY)}catch(e){}AI=null;AIp=null;$('#aiState').textContent=aiState();toast('키를 지웠어요')}
 aiLoad();
-const NOAI='AI 기능이 아직 켜지지 않았어요. 사이트 주인이 메뉴 맨 오른쪽 ‘⚙ 관리’(또는 맨 아래 ‘관리자’)에서 AI 키를 넣어야 해요. (Claude 앱 안에서 이 사이트를 열면 키 없이도 돼요.)';
+const NOAI='AI 기능이 아직 켜지지 않았어요. 사이트 주인이 메뉴 맨 오른쪽 ‘관리’(또는 맨 아래 ‘관리자’)에서 AI 키를 넣어야 해요. (Claude 앱 안에서 이 사이트를 열면 키 없이도 돼요.)';
 let shAbort=null;
 async function explain(x){const sh=$('#sheet');$('#shT').textContent=x.label+' 해설';$('#shQ').textContent=x.t;$('#shB').textContent='해설을 쓰는 중이에요…';sh.classList.add('show');
  await aiLoad();if(!AI){$('#shB').textContent=NOAI;return}
@@ -677,7 +928,7 @@ function renderPlan(){const cur=store.get('bible.plan',null),P=cur&&PLANS.find(x
  const nx=[];for(let i=k+1;i<=Math.min(P.d,k+6);i++){const d=new Date(start);d.setDate(d.getDate()+i-1);nx.push(`<li><b>${d.getMonth()+1}/${d.getDate()}</b> ${i}일째 · ${chLabel(planDay(P,L,i))}</li>`)}
  $('#main').innerHTML=`<section class="wide">${HD(P.n,`${cur.start} 시작 · 오늘은 ${k}일째 (전체 ${P.d}일)`)}
  <div class="plbar"><i style="width:${pct}%"></i></div><p class="muted" style="margin:6px 0 16px">${done} / ${L.length}장 읽음 · ${pct}%${dDiff(start,today0())+1>P.d?' · 계획 기간이 끝났어요':''}</p>
- <div class="plt"><h3 style="margin:0 0 8px">오늘 읽을 말씀</h3><p style="margin:0 0 10px;font-weight:700">${chLabel(T)}</p><div class="plchs">${T.map(chip).join('')}</div>
+ ${weekHtml()}<div class="plt"><h3 style="margin:0 0 8px">오늘 읽을 말씀</h3><p style="margin:0 0 10px;font-weight:700">${chLabel(T)}</p><div class="plchs">${T.map(chip).join('')}</div>
  ${T.length?`<button class="btn pri" data-go="${T[0][0]}.${T[0][1]}.0" style="margin-top:12px">오늘 분량 읽으러 가기 →</button>`:''}</div>
  ${behind.filter(x=>!T.some(y=>y[0]===x[0]&&y[1]===x[1])).length?`<h3>밀린 장 (${behind.filter(x=>!T.some(y=>y[0]===x[0]&&y[1]===x[1])).length}장)</h3><div class="plchs">${behind.filter(x=>!T.some(y=>y[0]===x[0]&&y[1]===x[1])).slice(0,60).map(chip).join('')}</div>`:'<p class="muted">밀린 분량이 없어요. 잘하고 있어요! 🙌</p>'}
  ${nx.length?`<h3>다음 일정</h3><ul class="plnx">${nx.join('')}</ul>`:''}
@@ -805,8 +1056,8 @@ function qzCheck(){let all=true;document.querySelectorAll('.qzi').forEach(inp=>{
 /* ===== 큐티 저장 · 날마다 바뀌는 질문 ===== */
 function qTime(t){const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${d.getHours()<12?'오전':'오후'} ${(d.getHours()%12)||12}:${String(d.getMinutes()).padStart(2,'0')}`}
 let qqCur='',qqAb=null;
-function qqBar(ds,q,label,N){if(N.qs&&N.qsref===label)return `<span class="muted">✍️ 오늘 본문(${esc(label)})에 맞춘 질문이에요.</span> <button class="tb" data-qqre="1">질문 다시 받기</button>`;
- setTimeout(()=>qqRun(ds,q,label),80);return `<span class="muted">✍️ 오늘 본문에 맞는 질문을 만드는 중이에요…</span>`}
+function qqBar(ds,q,label,N){if(N.qs&&N.qsref===label)return `<span class="muted">오늘 본문(${esc(label)})에 맞춘 질문이에요.</span> <button class="tb" data-qqre="1">질문 다시 받기</button>`;
+ setTimeout(()=>qqRun(ds,q,label),80);return `<span class="muted">오늘 본문에 맞는 질문을 만드는 중이에요…</span>`}
 async function qqRun(ds,q,label,force){const key=ds+'|'+label;if(qqCur===key&&!force)return;qqCur=key;await aiLoad();const bar=$('#qqBar');if(!bar)return;
  if(!AI){bar.innerHTML='<span class="muted">AI를 쓸 수 없어서 기본 질문으로 보여 드려요.</span>';qqCur='';return}
  qqAb?.abort();qqAb=new AbortController();
@@ -819,7 +1070,7 @@ async function qqRun(ds,q,label,force){const key=ds+'|'+label;if(qqCur===key&&!f
   const N=qGet(ds);N.qs=qs;N.qsref=label;qSet(ds,N);
   if(qqCur!==key)return;
   document.querySelectorAll('[data-qqk]').forEach(el=>{const v=qs[el.dataset.qqk];if(v){el.textContent=v;el.style.display=''}});
-  const b=$('#qqBar');if(b)b.innerHTML=`<span class="muted">✍️ 오늘 본문(${esc(label)})에 맞춘 질문이에요.</span> <button class="tb" data-qqre="1">질문 다시 받기</button>`}
+  const b=$('#qqBar');if(b)b.innerHTML=`<span class="muted">오늘 본문(${esc(label)})에 맞춘 질문이에요.</span> <button class="tb" data-qqre="1">질문 다시 받기</button>`}
  catch(e){if(e?.name==='AbortError')return;qqCur='';const b=$('#qqBar');if(b)b.innerHTML='<span class="muted">질문을 만들지 못했어요.</span> <button class="tb" data-qqre="1">다시 시도</button>'}}
 function qSaveNow(){const ds=qDay||ymd(new Date());const N=qGet(ds);document.querySelectorAll('textarea[data-qf]').forEach(t=>{N[t.dataset.qf]=t.value});
  const q=qFor(ds);N.ref=B[q.b].n+' '+(q.c+1)+':'+q.v1+'-'+q.v2;N.savedAt=Date.now();qSet(ds,N);
@@ -854,7 +1105,7 @@ function renderQT(){vNeed();
  <button class="btn pri" id="qStudy">연구 도움 ${N.study?'다시 ':''}받기</button><div class="qtbox study" id="qStudyOut" style="margin-top:10px;${N.study?'':'display:none'}">${esc(N.study||'')}</div>
  <div class="qqbar" id="qqBar">${qqBar(ds,q,label,N)}</div>
  ${QF.map(([k,t,h],i)=>`<h3>${i+4}. ${t}</h3>${N.qs?.[k]?`<p class="qq" data-qqk="${k}">${esc(N.qs[k])}</p>`:`<p class="qq" data-qqk="${k}" style="display:none"></p>`}<p class="hint">${h}</p><textarea data-qf="${k}" rows="3" placeholder="여기에 적어요">${esc(N[k]||'')}</textarea>`).join('')}
- <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><button class="btn pri" id="qSave">💾 큐티 저장</button><button class="btn" id="qCopy">큐티 전체 복사</button><button class="btn" id="qDl">모든 큐티 파일로 받기</button><span class="muted" id="qSaved" style="align-self:center">${N.savedAt?'저장됨 · '+qTime(N.savedAt):'쓰는 대로 자동으로도 저장돼요'}</span></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><button class="btn pri" id="qSave">큐티 저장</button><button class="btn" id="qCopy">큐티 전체 복사</button><button class="btn" id="qDl">모든 큐티 파일로 받기</button><span class="muted" id="qSaved" style="align-self:center">${N.savedAt?'저장됨 · '+qTime(N.savedAt):'쓰는 대로 자동으로도 저장돼요'}</span></div>
  ${idx.length?`<h3>지난 큐티 기록</h3><div class="qtlist">${idx.map(x=>{const qq=qFor(x);return `<a href="#qt" data-qd="${x}">${x.slice(5).replace('-','/')} ${esc(AB[qq.b]+' '+(qq.c+1)+':'+qq.v1)}</a>`}).join('')}</div>`:''}
  </section>`;
  pos={b:q.b,c:q.c};sel.clear();
@@ -895,14 +1146,14 @@ function pkClose(){$('#pk').classList.remove('show')}
 function pkGo(){pkClose();goTo(pk.b,pk.c,pk.v)}
 function hlInit(){if(HLW)return;HLW={};const old=store.get('bible.hlw',{});for(const [k,m] of Object.entries(old)){const [b,c,v]=k.split('.').map(Number);const t=B[b]?.c[c]?.[v-1];if(!t)continue;let i=0;const o={};t.split(' ').forEach((w,wi)=>{if(m[wi])for(let j=0;j<[...w].length;j++)o[i+j]=m[wi];i+=[...w].length+1});if(Object.keys(o).length)HLW[k]=o}store.set('bible.hlc',HLW)}
 function kwords(b,c,v,t){hlInit();const m=HLW[b+'.'+c+'.'+v]||{};return [...t].map((ch,i)=>ch===' '?' ':`<span class="kw" data-i="${i}"${m[i]?` data-h="${m[i]}"`:''}>${esc(ch)}</span>`).join('')}
-function penBar(){return `<div class="penbar"><button class="btn${pen?' on':''}" id="penT">${pen?'형광펜 켜짐':'형광펜'}</button><button class="btn vbtn" id="verB" aria-label="역본 선택">📖 ${vName(VER.m)}${VER.p&&VER.p!==VER.m?' ↔ '+vName(VER.p):''} ▾</button>${pen?Object.entries(HCOL).map(([c,v])=>`<button class="pc${pen===c?' on':''}" data-pen="${c}" style="background:${v}" aria-label="${c}"></button>`).join('')+`<button class="btn${pen==='x'?' on':''}" data-pen="x">지우개</button><span class="muted">글자를 누르거나 손가락·마우스로 끌어서 칠하세요</span>`:'<span class="muted">켜면 글자마다 칠할 수 있어요</span>'}</div>`}
+function penBar(){return `<div class="penbar"><button class="btn${pen?' on':''}" id="penT">${pen?'형광펜 켜짐':'형광펜'}</button><button class="btn vbtn" id="verB" aria-label="역본 선택">${vName(VER.m)}${VER.p&&VER.p!==VER.m?' ↔ '+vName(VER.p):''}</button>${pen?Object.entries(HCOL).map(([c,v])=>`<button class="pc${pen===c?' on':''}" data-pen="${c}" style="background:${v}" aria-label="${c}"></button>`).join('')+`<button class="btn${pen==='x'?' on':''}" data-pen="x">지우개</button><span class="muted">글자를 누르거나 손가락·마우스로 끌어서 칠하세요</span>`:'<span class="muted penhint">켜면 글자마다 칠할 수 있어요</span>'}</div>`}
 function paint(el){const vEl=el.closest('.v');if(!vEl||!pen)return;const k=key(pos.b,pos.c,+vEl.dataset.v),i=el.dataset.i;const m=HLW[k]||(HLW[k]={});
  if(pen==='x'||(painting==='first'&&m[i]===pen)){delete m[i];el.removeAttribute('data-h')}else{m[i]=pen;el.dataset.h=pen}if(!Object.keys(m).length)delete HLW[k]}
 let painting=false,skipClick=false;
 
 let RD=store.get('bible.read',{});
 const isRd=(b,c)=>!!RD[b+'.'+c];
-function setRd(b,c,on){{const k=b+'.'+c;if(on)RV[k]=B[b].c[c].map((_,i)=>i+1);else delete RV[k];rvSave()}if(on)RD[b+'.'+c]=Date.now();else delete RD[b+'.'+c];store.set('bible.read',RD)}
+function setRd(b,c,on){setTimeout(weekSync);{const k=b+'.'+c;if(on)RV[k]=B[b].c[c].map((_,i)=>i+1);else delete RV[k];rvSave()}if(on)RD[b+'.'+c]=Date.now();else delete RD[b+'.'+c];store.set('bible.read',RD)}
 function tdStat(a,z){let n=0,t=0;for(let b=a;b<z;b++){t+=B[b].c.length;for(let c=0;c<B[b].c.length;c++)if(isRd(b,c))n++}return {n,t,p:t?n/t*100:0}}
 const pct=x=>(x>=99.95&&x<100?99.9:Math.floor(x*10)/10).toFixed(1)+'%';
 let tdOpen=new Set();
@@ -1052,13 +1303,13 @@ $('#go').addEventListener('submit',e=>{e.preventDefault();const q=$('#q').value;
  TOPIC=null;lastQ=q;$('#q').blur();if(location.hash!=='#search')history.pushState(null,'','#search');route();scrollTo(0,0)});
 $('#selB').addEventListener('change',e=>goTo(+e.target.value,0));
 $('#selC').addEventListener('change',e=>goTo(pos.b,+e.target.value));
-document.addEventListener('click',async e=>{const t=e.target;if(t.closest?.('#menuB')){document.body.classList.add('dr-open');$('#menuB').setAttribute('aria-expanded','true');return}if(t.closest?.('#drX')||t.id==='drOv'||t.closest?.('#drawer a')){document.body.classList.remove('dr-open');$('#menuB')?.setAttribute('aria-expanded','false');if(t.closest?.('#drawer a')&&t.closest('a').getAttribute('href')===(location.hash||'#read')){route();scrollTo(0,0)}if(!t.closest?.('#drawer a'))return}if(t.closest?.('#homeL')&&(location.hash||'#read')==='#read'){e.preventDefault();route();scrollTo(0,0);return}if(t.closest?.('#verB')){verOpen();return}const vs=t.closest?.('.vsel');if(vs){VER[vs.dataset.vk]=vs.dataset.vid;if(VER.p===VER.m)VER.p='';localStorage.setItem('bible.ver',JSON.stringify(VER));$('#sheet').classList.remove('show');route();return}
+document.addEventListener('click',async e=>{const t=e.target;if(t.id==='heroRead'){$('.chead')?.scrollIntoView({block:'start'});return}if(t.closest?.('#homeL'))HERO_K=null;if(t.closest?.('.tnav a')&&t.closest('a').getAttribute('href')===(location.hash||'#read')){e.preventDefault();route();scrollTo(0,0);return}if(t.closest?.('#menuB')){document.body.classList.add('dr-open');$('#menuB').setAttribute('aria-expanded','true');return}if(t.closest?.('#drX')||t.id==='drOv'||t.closest?.('#drawer a')){document.body.classList.remove('dr-open');$('#menuB')?.setAttribute('aria-expanded','false');if(t.closest?.('#drawer a')&&t.closest('a').getAttribute('href')===(location.hash||'#read')){route();scrollTo(0,0)}if(!t.closest?.('#drawer a'))return}if(t.closest?.('#homeL')&&(location.hash||'#read')==='#read'){e.preventDefault();route();scrollTo(0,0);return}if(t.closest?.('#verB')){verOpen();return}const vs=t.closest?.('.vsel');if(vs){VER[vs.dataset.vk]=vs.dataset.vid;if(VER.p===VER.m)VER.p='';localStorage.setItem('bible.ver',JSON.stringify(VER));$('#sheet').classList.remove('show');route();return}
  const g=t.closest('[data-go]');if(g){e.preventDefault();const [b,c,v]=g.dataset.go.split('.').map(Number);goTo(b,c,v);return}
  const bk=t.closest('[data-b]');if(bk){pos={b:+bk.dataset.b,c:0};renderRead();return}
  const m=t.closest('[data-m]');if(m){mode=m.dataset.m;store.set('bible.mode',mode);renderRead();return}
  if(t.id==='litGo'){const re=/다시/.test(t.textContent);litRun(pos.b,pos.c,re);return}
  if(t.id==='fsD'||t.id==='fsU'){FS=Math.max(14,Math.min(30,FS+(t.id==='fsU'?2:-2)));store.set('bible.fs',FS);fsApply();return}
- if(t.id==='thm'){store.set('bible.theme',isDark()?'light':'dark');thApply();t.textContent=isDark()?'☀️':'🌙';return}
+ if(t.id==='thm'){store.set('bible.theme',isDark()?'light':'dark');thApply();t.dataset.dk=isDark()?1:0;return}
  if(t.id==='ttsV'){ttsVoiceOpen();return}
  if(t.dataset?.tvo){store.set('bible.ttsvoice',t.dataset.tvo);ttsVoiceOpen();if(TTS.on)ttsSay(document.querySelector('.v.tts')?.dataset.v|0||1);return}
  if(t.dataset?.trate){store.set('bible.ttsrate',+t.dataset.trate);ttsVoiceOpen();if(TTS.on)ttsSay(document.querySelector('.v.tts')?.dataset.v|0||1);return}
@@ -1125,7 +1376,7 @@ if(u.dataset?.plan){store.set('bible.plan',{id:u.dataset.plan,start:ymd(new Date
 }
  if(t.id==='qSave'){qSaveNow();return}
  if(t.id==='qDl'){qDownload();return}
- if(t.dataset?.qqre){const ds=qDay||ymd(new Date());const q=qFor(ds);qqRun(ds,q,B[q.b].n+' '+(q.c+1)+':'+q.v1+'-'+q.v2,true);const b=$('#qqBar');if(b)b.innerHTML='<span class="muted">✍️ 질문을 새로 만드는 중이에요…</span>';return}
+ if(t.dataset?.qqre){const ds=qDay||ymd(new Date());const q=qFor(ds);qqRun(ds,q,B[q.b].n+' '+(q.c+1)+':'+q.v1+'-'+q.v2,true);const b=$('#qqBar');if(b)b.innerHTML='<span class="muted">질문을 새로 만드는 중이에요…</span>';return}
  {const qo=t.closest('[data-qdo]');if(qo){e.preventDefault();qDay=qo.dataset.qdo;if(location.hash==='#qt')renderQT();else location.hash='qt';scrollTo(0,0);return}}
  if(t.id==='faithGo'){const v=$('#faithTx').value.trim();if(v)faithAsk(v);return}if(t.dataset?.fdel!=null){const L=fGet();L.splice(+t.dataset.fdel,1);fSet(L);renderSearch();$('#faithBox')?.scrollIntoView({block:'start'});return}if(t.id==='askGo'){const v=$('#askTx').value.trim();if(v)askSituation(v);return}
  const tp=t.closest('[data-topic]');if(tp){TOPIC=tp.dataset.topic;lastQ='';renderSearch();return}
@@ -1155,5 +1406,6 @@ document.addEventListener('touchend',e=>{if(!ok)return;ok=false;const t=e.change
 }</script>
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 <div id="bnav" role="navigation" aria-label="아래 메뉴"><a href="#read" data-bn="read"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5A2.5 2.5 0 0 1 4 20.5z"/></svg>읽기</a><a href="#qt" data-bn="qt"><svg viewBox="0 0 24 24"><path d="M4 9h13v5a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3v3M12 3v3"/></svg>큐티</a><a href="#search" data-bn="search"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>말씀</a><a href="#tongdok" data-bn="tongdok"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>통독</a><a href="#hymn" data-bn="hymn"><svg viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>찬송</a><a href="#sermon" data-bn="sermon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></svg>설교</a></div><script>{const f=()=>{const h=(location.hash||'#read').slice(1);document.querySelectorAll('#bnav a').forEach(a=>a.classList.toggle('on',a.dataset.bn===h))};addEventListener('hashchange',f);f()}</script>
+<script>{const f=()=>{const h=document.querySelector('.hero');document.body.classList.toggle('inhero',!!h&&h.getBoundingClientRect().bottom>innerHeight*.45)};addEventListener('scroll',f,{passive:true});addEventListener('resize',f);new MutationObserver(f).observe(document.getElementById('main'),{childList:true});f()}</script>
 </body>
 </html>
