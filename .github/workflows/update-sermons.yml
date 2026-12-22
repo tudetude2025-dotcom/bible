@@ -31,7 +31,7 @@ jobs:
           const KEY = process.env.GEMINI_API_KEY || '';
           const API = process.env.GEMINI_API_BASE || 'https://generativelanguage.googleapis.com/v1beta';
           const MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-flash-latest', 'gemini-2.5-flash'];
-          const MAX_SUMMARIES = Number(process.env.MAX_SUMMARIES || 2); // 한 번 실행에 새로 요약할 최대 개수
+          const MAX_SUMMARIES = Number(process.env.MAX_SUMMARIES || 3); // 한 번 실행에 새로 요약할 최대 개수
           const MIN_TITLE = process.env.SERMON_FILTER || ''; // 예: "설교|주일" (비우면 모든 영상)
           const KEEP = 80;
           const UA = { 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)', 'accept-language': 'ko-KR,ko;q=0.9', cookie: 'CONSENT=YES+1' };
@@ -118,7 +118,7 @@ jobs:
             return out.filter((v) => !seen.has(v.id) && seen.add(v.id));
           }
 
-          const PROMPT = `당신은 설교를 꼼꼼히 정리해 주는 신학생 조교입니다. 이 유튜브 영상은 더글로벌처치 이동훈 목사의 설교 영상입니다. 영상 속 설교를 처음부터 끝까지 듣고 자세히 요약 정리해 주세요.
+          const PROMPT = `당신은 설교를 꼼꼼히 정리해 주는 신학생 조교입니다. 이 유튜브 영상은 더글로벌처치 예배(설교) 영상입니다. 설교자가 이동훈 목사가 아니면 [제목] 줄 바로 아래에 '설교자: 이름'을 한 줄 적어 주세요. 영상 속 설교를 처음부터 끝까지 듣고 자세히 요약 정리해 주세요.
           규칙: 마크다운 기호(#, *, **) 없이 평문 한국어로 쓰세요. 설교자가 실제로 한 말만 정리하고, 들리지 않거나 확실하지 않은 내용은 지어내지 말고 '확인 어려움'이라고 쓰세요. 찬양·광고 등 설교가 아닌 부분은 빼세요. 영상에 설교가 없으면 '[설교 아님]' 한 줄만 쓰세요. 성경 구절은 개역개정 약어(예: 요 3:16)로 쓰세요.
           아래 소제목 순서대로 쓰세요. 전체 2000~3500자.
           [제목] 설교 제목
@@ -161,11 +161,13 @@ jobs:
           if (!vids.length) { console.log('영상 목록을 하나도 못 가져왔어요.'); saveStatus(false); process.exit(0); }
           console.log(`영상 ${vids.length}개 확인`);
           for (const v of vids) if (!byId.has(v.id)) byId.set(v.id, v); else { const o = byId.get(v.id); if (v.title) o.title = v.title; if (!o.published || (v.published && !v.rel)) o.published = v.published || o.published; }
-          const ONLY = new RegExp(process.env.SERMON_ONLY || '이동훈\\s*목사');
+          const ONLY = new RegExp(process.env.SERMON_ONLY || '이동훈|주일\\s*\\d+\\s*시\\s*예배|금요\\s*성령\\s*축제|With\\s*us\\s*Worship|부흥회|수요\\s*예배', 'i');
           const titleDate = (t) => { const m = (t || '').match(/(\d{2})-(\d{1,2})-(\d{1,2})/); return m ? `20${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}T12:00:00+09:00` : ''; };
           for (const v of byId.values()) { const d = titleDate(v.title); if (d) { v.published = d; delete v.rel; } }
-          for (const [id, v] of byId) if (!ONLY.test(v.title || '')) byId.delete(id);
-          console.log(`이동훈 목사 설교 ${byId.size}개`);
+          const dropped = [];
+          for (const [id, v] of byId) if (!ONLY.test(v.title || '')) { dropped.push(v.title || '(제목 없음) ' + id); byId.delete(id); }
+          console.log(`설교로 고른 영상 ${byId.size}개`);
+          if (dropped.length) console.log('설교가 아니라고 보고 뺀 영상: ' + dropped.slice(0, 12).join(' / '));
           const list = [...byId.values()].sort((a, b) => (b.published || '').localeCompare(a.published || '')).slice(0, KEEP);
 
           let done = 0;
@@ -191,6 +193,7 @@ jobs:
           node /tmp/update-sermons.mjs
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SERMON_ONLY: ${{ vars.SERMON_ONLY }}
       - name: 저장
         run: |
           git config user.name "github-actions[bot]"
