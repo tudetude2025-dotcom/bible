@@ -1,16 +1,20 @@
 {
  "ok": true,
- "at": "2026-12-22T06:56:29.189Z",
+ "at": "2026-12-22T13:02:30.091Z",
  "log": [
-  "채널 페이지 200 (2470544자)",
+  "채널 페이지 200 (2454351자)",
   "채널 ID: UCpkV5LCfQZF_y51SY22ipTw",
-  "RSS 응답 503 (1579자) channel_id=UCpkV5LCfQZF_y51SY22ipTw",
-  "RSS 응답 503 (1579자) playlist_id=UUpkV5LCfQZF_y51SY22ipTw",
-  "RSS에서 영상 0개",
-  "  videos: 누적 30개",
-  "  streams: 누적 60개",
-  "영상 60개 확인",
-  "이동훈 목사 설교 20개",
-  "바뀐 것 없음"
+  "RSS 응답 200 (20891자) channel_id=UCpkV5LCfQZF_y51SY22ipTw",
+  "RSS에서 영상 15개",
+  "영상 15개 확인",
+  "설교로 고른 영상 27개",
+  "설교가 아니라고 보고 뺀 영상: 더 글로벌 처치 \"글로리아 성가대\" - 나신 왕께 영광을 / 2026년 11월 TGC뉴스 / 더 글로벌 처치 \"글로리아 성가대\" - 시편 1편",
+  "요약: [실시간] 주일 3시 예배 - 무엇을 따라 누구를 향해가는가?",
+  "  실패: fetch failed",
+  "요약: [실시간] 주일 11시 예배 - 성탄, 나에게 주시는 소망",
+  "  gemini-3.8-flash → 503 This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+  "요약: [실시간] 금요성령축제 - 꺼지지 않은 등불, 들리는 주의 음성",
+  "  실패: fetch failed",
+  "sermons.json 저장"
  ]
 }
