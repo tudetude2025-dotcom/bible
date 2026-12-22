@@ -425,8 +425,8 @@ header nav#drawer a.on,.pkb.on,.pkc.on{background:transparent!important;color:va
 .hero svg [stroke="#FDFBF7"]{stroke:var(--bg)}.hero svg [stroke="#1A1A1A"]{stroke:var(--ink)}.hero svg [stroke="#4A4A4A"]{stroke:var(--mute)}
 /* 본문 */
 body.onread main{display:block;max-width:none;padding:0}
-.rd{display:grid;grid-template-columns:minmax(0,680px);justify-content:center;gap:64px;padding:40px var(--pad) 64px}
-@media(min-width:1000px){.rd{grid-template-columns:212px minmax(0,680px)}}@media(max-width:999px){.rd aside{display:none}}
+.rdwrap{display:grid;grid-template-columns:minmax(0,680px);justify-content:center;gap:64px;padding:40px var(--pad) 64px}
+@media(min-width:1000px){.rdwrap{grid-template-columns:212px minmax(0,680px)}}@media(max-width:999px){.rdwrap aside{display:none}}
 aside h3{font-size:15px;color:var(--mute)}.books button{font-size:14px;padding:6px 8px}
 .chead{margin:0 0 14px;padding-bottom:18px;border-bottom:1px solid var(--line);scroll-margin-top:16px}.chead h2{font-size:clamp(30px,3vw,36px)!important}.chead .cm{margin-left:auto;font-size:16px}
 section h2,.qtref{font-size:clamp(28px,3vw,36px)!important}
@@ -453,7 +453,7 @@ section h2,.qtref{font-size:clamp(28px,3vw,36px)!important}
  .top{padding:8px 16px}h1{font-size:20px}footer{padding-bottom:88px}
  .daily.hero{padding:28px 20px 26px!important;gap:20px}.hero .hp{order:-1;flex-basis:100%}.hero .ht{flex-basis:100%;gap:16px}.hero svg{max-height:230px}
  .hero .x{top:4px;right:6px;z-index:1}.hb{width:100%}.hb .btn{flex:1 1 0;justify-content:center;padding:0 10px;font-size:17px}
- .rd{padding:28px 16px 40px}.text .v{padding-left:36px;margin-bottom:8px}.text .v>.n,.text .v.rd>.n{left:6px;font-size:15px}.memo,.memoed{margin-left:28px}
+ .rdwrap{padding:28px 16px 40px}.text .v{padding-left:36px;margin-bottom:8px}.text .v>.n,.text .v.rd>.n{left:6px;font-size:15px}.memo,.memoed{margin-left:28px}
  .chead .cm{font-size:14px}.week{padding:32px 20px}
  .wg{grid-template-columns:minmax(0,1fr)}.wd{flex-direction:row;gap:16px;align-items:baseline;width:100%}.wd small{margin-left:auto}
 }
@@ -741,7 +741,7 @@ function renderRead(){
   return `<div class="v${saved.some(s=>s.k===k)?' saved':''}" data-v="${n}"${hAttr(pos.b,pos.c,n)}><span class="n">${n}</span>${ko}${or}</div>${memoHtml(pos.b,pos.c,n)}`}).join('');
  
  if(TTS.on&&TTS.k!==pos.b+'.'+pos.c&&!TTS.auto)ttsStop();
- $('#main').innerHTML=`${heroOn()?((ODB&&odbDaily())||dailyHtml()):''}<div class="rd"><aside><h3>구약</h3><div class="books">${books(0,39)}</div><h3>신약</h3><div class="books">${books(39,66)}</div></aside>
+ $('#main').innerHTML=`${heroOn()?((ODB&&odbDaily())||dailyHtml()):''}<div class="rdwrap"><aside><h3>구약</h3><div class="books">${books(0,39)}</div><h3>신약</h3><div class="books">${books(39,66)}</div></aside>
  <section>
   <span id="odbCard" hidden></span><div class="chead"><h2 id="pkOpen2" style="cursor:pointer" title="목차 열기">${esc(B[pos.b].n)} ${pos.c+1}${JU(pos.b)}</h2>${hasO?`<span class="orig-tag">${lang==='he'?'히브리어':'헬라어'} 원문 있음</span>`:''}<span class="cm">${ch.length}절 · ${vName(VER.m)}</span></div>
   <div class="mode" role="group" aria-label="보기">${[['ko','한글'],['par','한글 + 원어'],['or','원어만']].map(([m,l])=>`<button data-m="${m}" class="${mode===m?'on':''}">${l}</button>`).join('')}${toolsHtml()}</div>
