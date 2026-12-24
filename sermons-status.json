@@ -1,8 +1,8 @@
 {
  "ok": true,
- "at": "2026-12-23T18:48:00.178Z",
+ "at": "2026-12-24T00:53:20.581Z",
  "log": [
-  "채널 페이지 200 (2462074자)",
+  "채널 페이지 200 (2455900자)",
   "채널 ID: UCpkV5LCfQZF_y51SY22ipTw",
   "RSS 응답 200 (20346자) channel_id=UCpkV5LCfQZF_y51SY22ipTw",
   "RSS에서 영상 15개",
@@ -16,12 +16,7 @@
   "  gemini-3.8-flash → 400 The YouTube video cannot be processed: no supported video format is available for it.",
   "  gemini-3.8-flash → 400 The YouTube video cannot be processed: no supported video format is available for it.",
   "  실패: Gemini 400",
-  "요약: 임민지 전도사 - 더 글로벌 처치  26-12-02 With us Worship설교 [우리가 건넌 강, 그들이 건널 강]",
-  "  gemini-3.8-flash → 503 This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
-  "  gemini-3.5-flash-lite → 503 This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
-  "  gemini-flash-latest → 503 This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
-  "  gemini-2.5-flash → 404 This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and ",
-  "  gemini-3.8-flash → 503 This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+  "요약: [실시간] 주일 3시 예배 - 하나님께서 기뻐하시는 예배",
   "sermons.json 저장"
  ]
 }
