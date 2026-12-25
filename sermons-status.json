@@ -1,19 +1,19 @@
 {
  "ok": true,
- "at": "2026-12-24T18:42:51.992Z",
+ "at": "2026-12-25T00:57:27.994Z",
  "log": [
-  "채널 페이지 200 (2452133자)",
+  "채널 페이지 200 (2460496자)",
   "채널 ID: UCpkV5LCfQZF_y51SY22ipTw",
-  "RSS 응답 200 (20583자) channel_id=UCpkV5LCfQZF_y51SY22ipTw",
+  "RSS 응답 200 (20828자) channel_id=UCpkV5LCfQZF_y51SY22ipTw",
   "RSS에서 영상 15개",
   "영상 15개 확인",
-  "설교로 고른 영상 56개",
-  "설교가 아니라고 보고 뺀 영상: [실시간] 2026년 더글로벌처치 성탄 이브 축제 ( 저녁 7시 30분 ) / [실시간] 2026년 더글로벌처치 성탄 이브 축제 ( 저녁 7시 30분 ) / 더 글로벌 처치 \"글로리아 성가대\" - 나신 왕께 영광을 / 2026년 11월 TGC뉴스",
-  "요약: 김란희 전도사 - 더 글로벌 처치  26-11-25 With us Worship설교 [보이지 않는 하나님의 손길]",
+  "설교로 고른 영상 57개",
+  "설교가 아니라고 보고 뺀 영상: [실시간] 2026년 더글로벌처치 성탄 이브 축제 ( 저녁 7시 30분 ) / [실시간] 2026년 더글로벌처치 성탄 이브 축제 ( 저녁 7시 30분 ) / 더 글로벌 처치 \"글로리아 성가대\" - 나신 왕께 영광을",
+  "요약: 이동훈 목사 - 더 글로벌 처치 26-12-20 주일 3시 예배 [무엇을 따라 누구를 향해가는가?]",
   "  gemini-3.8-flash → 503 This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
-  "요약: [실시간] 주일 3시 예배 - 멈춤!",
+  "요약: [실시간] 위드어스워십(with us Worship) - 구원은 받았으나...",
   "  gemini-3.8-flash → 503 This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
-  "요약: [실시간] 주일 11시 예배 - 휴거 : 자다가 깰 때!",
+  "요약: [실시간] 주일 3시 예배 - 추수감사의 올바른 시선",
   "  gemini-3.8-flash → 503 This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
   "sermons.json 저장"
  ]
