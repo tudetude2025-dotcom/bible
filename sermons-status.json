@@ -1,19 +1,19 @@
 {
  "ok": true,
- "at": "2026-12-25T12:49:24.788Z",
+ "at": "2026-12-25T18:49:28.215Z",
  "log": [
-  "채널 페이지 200 (2463622자)",
+  "채널 페이지 200 (2463136자)",
   "채널 ID: UCpkV5LCfQZF_y51SY22ipTw",
   "RSS 응답 200 (20838자) channel_id=UCpkV5LCfQZF_y51SY22ipTw",
   "RSS에서 영상 15개",
   "영상 15개 확인",
   "설교로 고른 영상 58개",
   "설교가 아니라고 보고 뺀 영상: [실시간] 2026년 성탄 감사예배 - 있을 곳이 없는 밤 / [실시간] 2026년 성탄 감사예배 - 있을 곳이 없는 밤 / [실시간] 2026년 더글로벌처치 성탄 이브 축제 ( 저녁 7시 30분 ) / 더 글로벌 처치 \"글로리아 성가대\" - 나신 왕께 영광을",
-  "요약: [실시간] 위드어스워십(with us Worship) - 읽는 자는 깨달을진저!",
+  "요약: [실시간] 금요성령축제 - 옥문을 부수는 신앙",
+  "요약: [실시간] 2026년 한해를 마감하는 전교인특별새벽부흥회 - 마지막 날 : 요단강 앞에서",
   "  gemini-3.8-flash → 503 This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
-  "요약: [실시간] 주일 3시 예배 - 우리의 마음이 머무는 곳",
-  "요약: [실시간] 주일 11시 예배 - 때와 미혹 그 사이에 있는 신앙!",
-  "  gemini-3.8-flash → 503 This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+  "요약: [실시간] 2026년 한해를 마감하는 전교인특별새벽부흥회 - 넷째날 : Dance With God!",
+  "  실패: fetch failed",
   "sermons.json 저장"
  ]
 }
