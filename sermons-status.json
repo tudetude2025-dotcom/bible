@@ -1,19 +1,18 @@
 {
  "ok": true,
- "at": "2026-12-26T00:52:51.574Z",
+ "at": "2026-12-26T06:52:39.568Z",
  "log": [
-  "채널 페이지 200 (2466877자)",
+  "채널 페이지 200 (2463608자)",
   "채널 ID: UCpkV5LCfQZF_y51SY22ipTw",
-  "RSS 응답 200 (20838자) channel_id=UCpkV5LCfQZF_y51SY22ipTw",
-  "RSS에서 영상 15개",
-  "영상 15개 확인",
+  "RSS 응답 503 (1579자) channel_id=UCpkV5LCfQZF_y51SY22ipTw",
+  "RSS 응답 503 (1579자) playlist_id=UUpkV5LCfQZF_y51SY22ipTw",
+  "RSS에서 영상 0개",
+  "  videos: 누적 30개",
+  "  streams: 누적 60개",
+  "영상 60개 확인",
   "설교로 고른 영상 58개",
-  "설교가 아니라고 보고 뺀 영상: [실시간] 2026년 성탄 감사예배 - 있을 곳이 없는 밤 / [실시간] 2026년 성탄 감사예배 - 있을 곳이 없는 밤 / [실시간] 2026년 더글로벌처치 성탄 이브 축제 ( 저녁 7시 30분 ) / 더 글로벌 처치 \"글로리아 성가대\" - 나신 왕께 영광을",
-  "요약: [실시간] 2026년 한해를 마감하는 전교인특별새벽부흥회 - 넷째날 : Dance With God!",
-  "  gemini-3.8-flash → 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-",
-  "요약: [실시간] 위드어스워십(with us Worship) - 나는 삭개오입니다.",
-  "요약: [실시간] 2026년 한해를 마감하는 전교인특별새벽부흥회 - 셋째날 : 길들여짐을 거부하고 거룩한 야성(野性)을 회복하라!",
-  "  gemini-3.8-flash → 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-",
+  "설교가 아니라고 보고 뺀 영상: 더 글로벌 처치 \"글로리아 성가대\" - 나신 왕께 영광을 / 2026년 11월 TGC뉴스 / 더 글로벌 처치 \"글로리아 성가대\" - 시편 1편 / 더 글로벌 처치 \"글로리아 성가대\" - 내 구주 예수님 / 더 글로벌 처치 \"글로리아 성가대\" - 바랄 수 없는 중에도 / 더 글로벌 처치 \"글로리아 성가대\" - 주께서 인도하네 / 2026년 10월 TGC뉴스 / 더 글로벌 처치 \"글로리아 성가대\" - 항상 감사하며 찬양하라 / 감사하며 주 앞에 나와서 / [실시간] 2026년 성탄 감사예배 - 있을 곳이 없는 밤 / [실시간] 2026년 더글로벌처치 성탄 이브 축제 ( 저녁 7시 30분 )",
+  "요약: [실시간] 2026년 한해를 마감하는 전교인특별새벽부흥회 - 둘째날 : 폭발적 성장을 위한 버림의 영상!",
   "sermons.json 저장"
  ]
 }
