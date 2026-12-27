@@ -1,23 +1,22 @@
 {
  "ok": true,
- "at": "2026-12-27T12:47:57.132Z",
+ "at": "2026-12-27T18:38:12.190Z",
  "log": [
-  "채널 페이지 200 (2462696자)",
+  "채널 페이지 200 (2459173자)",
   "채널 ID: UCpkV5LCfQZF_y51SY22ipTw",
-  "RSS 응답 200 (22516자) channel_id=UCpkV5LCfQZF_y51SY22ipTw",
+  "RSS 응답 200 (22520자) channel_id=UCpkV5LCfQZF_y51SY22ipTw",
   "RSS에서 영상 15개",
   "영상 15개 확인",
   "설교로 고른 영상 63개",
   "설교가 아니라고 보고 뺀 영상: 더 글로벌 처치 \"글로리아 성가대\" - 영원한 주 찬양하여라! (Lloyd larson) / 더 글로벌 처치 \"글로리아 성가대\" - 성탄절 칸타타 \"크리스마스 이야기\" (Mary McDonald) / [실시간] 2026년 성탄 감사예배 - 있을 곳이 없는 밤 / [실시간] 2026년 더글로벌처치 성탄 이브 축제 ( 저녁 7시 30분 ) / 더 글로벌 처치 \"글로리아 성가대\" - 나신 왕께 영광을",
-  "요약: 이동훈 목사 - 더 글로벌 처치 26-12-27 주일 3시 예배 [씨앗, 그 힘의 능력!]",
-  "  gemini-3.8-flash → 503 This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
-  "요약: 이동훈 목사 - 더 글로벌 처치  26-12-27 주일 11시 예배 [찍힘과 열매 그리고 나!]",
+  "요약: [실시간] 주일 11시 예배 - 찍힘과 열매 그리고 나!",
   "  gemini-3.8-flash → 503 This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
   "요약: [실시간] 주일 3시 예배 - 씨앗, 그 힘의 능력!",
   "  gemini-3.8-flash → 400 The YouTube video cannot be processed: no supported video format is available for it.",
-  "  gemini-3.8-flash → 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-",
-  "  gemini-3.5-flash-lite → 400 The YouTube video cannot be processed: no supported video format is available for it.",
+  "  gemini-3.8-flash → 400 The YouTube video cannot be processed: no supported video format is available for it.",
   "  실패: Gemini 400",
+  "요약: 이동훈 목사 - 더 글로벌 처치  26-12-23 With us Worship설교 [성탄의 역설!]",
+  "  gemini-3.8-flash → 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-",
   "sermons.json 저장"
  ]
 }
