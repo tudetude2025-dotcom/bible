@@ -1,17 +1,14 @@
 {
  "ok": true,
- "at": "2026-12-28T07:16:41.232Z",
+ "at": "2026-12-28T12:52:56.823Z",
  "log": [
-  "채널 페이지 200 (2463029자)",
+  "채널 페이지 200 (2455134자)",
   "채널 ID: UCpkV5LCfQZF_y51SY22ipTw",
-  "RSS 응답 503 (1579자) channel_id=UCpkV5LCfQZF_y51SY22ipTw",
-  "RSS 응답 503 (1579자) playlist_id=UUpkV5LCfQZF_y51SY22ipTw",
-  "RSS에서 영상 0개",
-  "  videos: ytInitialData 없음 (1360706자) 앞부분: <!DOCTYPE html><html style=\"font-size: 62.5%;font-family: Roboto, Arial, sans-serif;\" lang=\"ko-KR\" darker-dark-theme dar",
-  "  streams: 누적 60개",
-  "영상 60개 확인",
-  "설교로 고른 영상 63개",
-  "설교가 아니라고 보고 뺀 영상: (제목 없음) 8NmGbULirJA / (제목 없음) yaCaq04vfnM / (제목 없음) -pCQV6MR-2w / (제목 없음) CZYFl5S16YA / (제목 없음) FrQbbHUH-wI / (제목 없음) S5ljf7PXd_E / (제목 없음) dUU8e-ZQCaw / (제목 없음) jLyXlP5AII0 / (제목 없음) S5VHDfXkdHU / [실시간] 2026년 성탄 감사예배 - 있을 곳이 없는 밤 / [실시간] 2026년 더글로벌처치 성탄 이브 축제 ( 저녁 7시 30분 )",
-  "sermons.json 저장"
+  "RSS 응답 200 (22521자) channel_id=UCpkV5LCfQZF_y51SY22ipTw",
+  "RSS에서 영상 15개",
+  "영상 15개 확인",
+  "설교로 고른 영상 40개",
+  "설교가 아니라고 보고 뺀 영상: 더 글로벌 처치 \"글로리아 성가대\" - 영원한 주 찬양하여라! (Lloyd larson) / 더 글로벌 처치 \"글로리아 성가대\" - 성탄절 칸타타 \"크리스마스 이야기\" (Mary McDonald) / [실시간] 2026년 성탄 감사예배 - 있을 곳이 없는 밤 / [실시간] 2026년 더글로벌처치 성탄 이브 축제 ( 저녁 7시 30분 ) / 더 글로벌 처치 \"글로리아 성가대\" - 나신 왕께 영광을",
+  "바뀐 것 없음"
  ]
 }
