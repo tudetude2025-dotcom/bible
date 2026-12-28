@@ -148,7 +148,7 @@ jobs:
               if (r.status === 400 && !nothink && /thinking/i.test(msg)) { nothink = true; continue; }
               if (r.status === 400 && !plain && !/API key/i.test(msg)) { plain = true; continue; }
               if ((r.status === 404 || r.status === 500 || r.status === 503 || (r.status === 429 && /limit: 0|quota/.test(msg))) && tries < MODELS.length * 2) { tries++; mi = (mi + 1) % MODELS.length; await new Promise((ok) => setTimeout(ok, 3000)); continue; }
-              throw new Error(`Gemini ${r.status}`);
+              throw new Error(`Gemini ${r.status} ${msg.slice(0, 120)}`);
             }
           }
 
@@ -168,19 +168,31 @@ jobs:
           for (const [id, v] of byId) if (!ONLY.test(v.title || '')) { dropped.push(v.title || '(제목 없음) ' + id); byId.delete(id); }
           console.log(`설교로 고른 영상 ${byId.size}개`);
           if (dropped.length) console.log('설교가 아니라고 보고 뺀 영상: ' + dropped.slice(0, 12).join(' / '));
+          // 같은 설교의 [실시간] 영상과 편집본이 둘 다 있으면 편집본만 남겨요.
+          const live = (t) => /^\s*\[실시간\]/.test(t || '');
+          const norm = (t) => (t || '').replace(/[\s"'“”‘’!?.,:;~·…()\-]/g, '').toLowerCase();
+          const coreOf = (t) => { if (live(t)) { const r = t.split(' - ').slice(1).join(' - ') || t; return norm(r.split(/\s:\s|：/).pop()); } const m = (t || '').match(/\[([^\]]+)\]\s*$/); return m ? norm(m[1]) : ''; };
+          const edited = new Set([...byId.values()].filter((v) => !live(v.title)).map((v) => coreOf(v.title)).filter(Boolean));
+          for (const [id, v] of byId) if (live(v.title) && edited.has(coreOf(v.title))) byId.delete(id);
           const list = [...byId.values()].sort((a, b) => (b.published || '').localeCompare(a.published || '')).slice(0, KEEP);
+          for (const v of list) if (!v.summary && (v.tries || 0) >= 3 && !v.retried) { v.tries = 0; v.retried = 1; }
 
           let done = 0;
           if (KEY) {
             const re = MIN_TITLE ? new RegExp(MIN_TITLE) : null;
-            for (const v of list) {
+            const order = [...list].sort((a, b) => (live(a.title) ? 1 : 0) - (live(b.title) ? 1 : 0));
+            for (const v of order) {
               if (done >= MAX_SUMMARIES) break;
               if (v.summary || v.skip || v.short || (re && !re.test(v.title)) || (v.tries || 0) >= 3) continue;
               console.log(`요약: ${v.title}`);
               try {
                 const s = await summarize(v.url);
                 if (!s || /^\[설교 아님\]/.test(s)) v.skip = true; else { v.summary = s; v.summarized = new Date().toISOString(); if (!v.title) v.title = (s.match(/\[제목\]\s*([^\n\[]+)/) || [])[1]?.trim() || '설교'; }
-              } catch (e) { v.tries = (v.tries || 0) + 1; console.log('  실패:', e.message); }
+              } catch (e) {
+                // 방금 끝난 실시간 영상은 유튜브 처리가 끝날 때까지 몇 시간 걸려요. 그동안은 기다렸다가 다시 해요(최대 3일).
+                if (/cannot be processed|no supported video format/i.test(e.message) && (v.waits || 0) < 12) { v.waits = (v.waits || 0) + 1; console.log('  아직 영상 처리 중이라 다음에 다시 해요 (' + v.waits + '/12)'); }
+                else { v.tries = (v.tries || 0) + 1; console.log('  실패:', e.message); }
+              }
               done++;
             }
           } else console.log('GEMINI_API_KEY가 없어서 요약은 건너뛰어요 (목록만 업데이트).');
