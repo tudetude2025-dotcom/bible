@@ -1,10 +1,10 @@
 {
  "ok": true,
- "at": "2026-12-30T12:48:45.979Z",
+ "at": "2026-12-30T18:44:21.726Z",
  "log": [
-  "채널 페이지 200 (2497629자)",
+  "채널 페이지 200 (2509265자)",
   "채널 ID: UCpkV5LCfQZF_y51SY22ipTw",
-  "RSS 응답 200 (22228자) channel_id=UCpkV5LCfQZF_y51SY22ipTw",
+  "RSS 응답 200 (22229자) channel_id=UCpkV5LCfQZF_y51SY22ipTw",
   "RSS에서 영상 15개",
   "영상 15개 확인",
   "설교로 고른 영상 41개",
@@ -12,7 +12,7 @@
   "요약: [실시간] 위드어스워십(with us Worship) - 야곱의 지팡이 그리고 예배",
   "  gemini-3.8-flash → 400 The YouTube video cannot be processed: no supported video format is available for it.",
   "  gemini-3.8-flash → 400 The YouTube video cannot be processed: no supported video format is available for it.",
-  "  아직 영상 처리 중이라 다음에 다시 해요 (1/12)",
+  "  아직 영상 처리 중이라 다음에 다시 해요 (2/12)",
   "sermons.json 저장"
  ]
 }
