@@ -1,10 +1,10 @@
 {
  "ok": true,
- "at": "2027-01-01T12:47:57.430Z",
+ "at": "2027-01-01T18:41:56.995Z",
  "log": [
-  "채널 페이지 200 (2489700자)",
+  "채널 페이지 200 (2458922자)",
   "채널 ID: UCpkV5LCfQZF_y51SY22ipTw",
-  "RSS 응답 200 (22494자) channel_id=UCpkV5LCfQZF_y51SY22ipTw",
+  "RSS 응답 200 (22495자) channel_id=UCpkV5LCfQZF_y51SY22ipTw",
   "RSS에서 영상 15개",
   "영상 15개 확인",
   "설교로 고른 영상 40개",
@@ -12,7 +12,7 @@
   "요약: [실시간] 금요성령축제 - 아포칼립시스 예수그리스도",
   "  gemini-3.8-flash → 400 The YouTube video cannot be processed: no supported video format is available for it.",
   "  gemini-3.8-flash → 400 The YouTube video cannot be processed: no supported video format is available for it.",
-  "  아직 영상 처리 중이라 다음에 다시 해요 (1/12)",
+  "  아직 영상 처리 중이라 다음에 다시 해요 (2/12)",
   "sermons.json 저장"
  ]
 }
