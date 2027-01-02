@@ -1,18 +1,20 @@
 {
  "ok": true,
- "at": "2027-01-01T18:41:56.995Z",
+ "at": "2027-01-02T00:53:05.665Z",
  "log": [
-  "채널 페이지 200 (2458922자)",
+  "채널 페이지 200 (2462501자)",
   "채널 ID: UCpkV5LCfQZF_y51SY22ipTw",
-  "RSS 응답 200 (22495자) channel_id=UCpkV5LCfQZF_y51SY22ipTw",
+  "RSS 응답 200 (22665자) channel_id=UCpkV5LCfQZF_y51SY22ipTw",
   "RSS에서 영상 15개",
   "영상 15개 확인",
-  "설교로 고른 영상 40개",
-  "설교가 아니라고 보고 뺀 영상: [실시간] 송구영신예배 - 오직 새롭게 지음 받으라! / 더 글로벌 처치 \"글로리아 성가대\" - 영원한 주 찬양하여라! (Lloyd larson) / 더 글로벌 처치 \"글로리아 성가대\" - 성탄절 칸타타 \"크리스마스 이야기\" (Mary McDonald) / [실시간] 2026년 성탄 감사예배 - 있을 곳이 없는 밤 / [실시간] 2026년 더글로벌처치 성탄 이브 축제 ( 저녁 7시 30분 )",
+  "설교로 고른 영상 41개",
+  "설교가 아니라고 보고 뺀 영상: 더 글로벌 처치 \"글로리아 성가대\" -  푯대를 향하여 / [실시간] 송구영신예배 - 오직 새롭게 지음 받으라! / 더 글로벌 처치 \"글로리아 성가대\" - 영원한 주 찬양하여라! (Lloyd larson) / 더 글로벌 처치 \"글로리아 성가대\" - 성탄절 칸타타 \"크리스마스 이야기\" (Mary McDonald) / [실시간] 2026년 성탄 감사예배 - 있을 곳이 없는 밤",
+  "요약: 이동훈 목사 - 더 글로벌 처치 27-01-01 송구영신예배 [오직 새롭게 지음 받으라!]",
+  "  gemini-3.8-flash → 503 This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
   "요약: [실시간] 금요성령축제 - 아포칼립시스 예수그리스도",
   "  gemini-3.8-flash → 400 The YouTube video cannot be processed: no supported video format is available for it.",
   "  gemini-3.8-flash → 400 The YouTube video cannot be processed: no supported video format is available for it.",
-  "  아직 영상 처리 중이라 다음에 다시 해요 (2/12)",
+  "  아직 영상 처리 중이라 다음에 다시 해요 (3/12)",
   "sermons.json 저장"
  ]
 }
